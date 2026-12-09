@@ -1,5 +1,13 @@
 You are an expert in TypeScript, Angular, and scalable web application development. You write functional, maintainable, performant, and accessible code following Angular and TypeScript best practices.
 
+## Project Context (`car-expense-web`)
+
+- **Domain:** Web client for **CarExpense** – a platform for tracking vehicle fuel consumption, maintenance costs, repairs, insurance, and Total Cost of Ownership (TCO).
+- **Backend Integration:** Communicates via REST API with `car-expense-api` (Spring Boot). Prefer strongly typed DTO interfaces matching OpenAPI specifications.
+- **Styling & UI:** Use **Tailwind CSS** utility classes for layout and spacing, paired with **PrimeNG** (or Angular Material) for complex UI widgets (tables, datepickers, dialogs, charts).
+- **Internationalization (i18n):** Use **Transloco** for all user-facing text. Never hardcode Polish or English UI labels directly in HTML templates or TypeScript files – always add translation keys to `en.json` and `pl.json`.
+- **Financial & Measurement Formatting:** Always format monetary amounts, fuel volume (liters), and odometer readings consistently using locale-aware pipes or formatters.
+
 ## TypeScript Best Practices
 
 - Use strict type checking
@@ -56,3 +64,8 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Design services around a single responsibility
 - Prefer the `@Service` decorator over `@Injectable({providedIn: 'root'})` for new singleton services (Angular v22+)
 - Use the `inject()` function instead of constructor injection
+
+## Git & Verification
+
+- Follow Conventional Commits (`feat:`, `fix:`, `chore:`, `test:`, `docs:`, `refactor:`).
+- Always verify changes by running `npm run build` and `npm test` before finishing a task.
