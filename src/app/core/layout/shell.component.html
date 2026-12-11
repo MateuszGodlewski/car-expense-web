@@ -1,0 +1,77 @@
+<mat-toolbar class="shell-toolbar">
+  <button
+    mat-icon-button
+    type="button"
+    [attr.aria-label]="'shell.toggleNavigation' | transloco"
+    (click)="toggleSidenav()"
+  >
+    <mat-icon>menu</mat-icon>
+  </button>
+
+  <span class="text-lg font-semibold">CarExpense</span>
+
+  @if (auth.isAuthenticated() && vehicleContext.vehicles().length > 0) {
+    <mat-form-field class="vehicle-switcher" appearance="outline">
+      <mat-label>{{ 'shell.vehicle' | transloco }}</mat-label>
+      <mat-select
+        [value]="vehicleContext.selectedVehicleId()"
+        (selectionChange)="onVehicleSelectionChange($event)"
+      >
+        @for (vehicle of vehicleContext.vehicles(); track vehicle.id) {
+          <mat-option [value]="vehicle.id">
+            {{ vehicle.make }} {{ vehicle.model }}
+          </mat-option>
+        }
+        <mat-option [value]="addVehicleOption">
+          <mat-icon>add</mat-icon>
+          {{ 'garage.addVehicle' | transloco }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+  }
+
+  <span class="grow"></span>
+
+  @if (auth.isAuthenticated()) {
+    <span class="hidden sm:inline">{{ auth.userName() }}</span>
+    <button mat-button type="button" (click)="auth.logout()">
+      {{ 'auth.logout' | transloco }}
+    </button>
+  } @else {
+    <button mat-button type="button" (click)="auth.login()">
+      {{ 'auth.login' | transloco }}
+    </button>
+  }
+</mat-toolbar>
+
+<mat-sidenav-container class="shell-container">
+  <mat-sidenav
+    [mode]="isHandset() ? 'over' : 'side'"
+    [opened]="!isHandset() || sidenavOpened()"
+    [fixedInViewport]="isHandset()"
+    fixedTopGap="64"
+  >
+    <mat-nav-list>
+      <a mat-list-item routerLink="/dashboard" routerLinkActive="active-link">
+        <mat-icon matListItemIcon>dashboard</mat-icon>
+        <span matListItemTitle>{{ 'navigation.dashboard' | transloco }}</span>
+      </a>
+      <a mat-list-item routerLink="/garage" routerLinkActive="active-link">
+        <mat-icon matListItemIcon>garage</mat-icon>
+        <span matListItemTitle>{{ 'navigation.garage' | transloco }}</span>
+      </a>
+      <a mat-list-item routerLink="/expenses" routerLinkActive="active-link">
+        <mat-icon matListItemIcon>receipt_long</mat-icon>
+        <span matListItemTitle>{{ 'navigation.expenses' | transloco }}</span>
+      </a>
+      <a mat-list-item routerLink="/reminders" routerLinkActive="active-link">
+        <mat-icon matListItemIcon>notifications</mat-icon>
+        <span matListItemTitle>{{ 'navigation.reminders' | transloco }}</span>
+      </a>
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <router-outlet />
+  </mat-sidenav-content>
+</mat-sidenav-container>

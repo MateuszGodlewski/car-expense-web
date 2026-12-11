@@ -1,0 +1,31 @@
+.shell-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  gap: 0.75rem;
+}
+
+.vehicle-switcher {
+  width: 14rem;
+  margin-top: 1.25rem;
+}
+
+.shell-container {
+  min-height: calc(100vh - 64px);
+}
+
+mat-sidenav {
+  width: 15rem;
+  border-right: 1px solid var(--mat-sys-outline-variant);
+}
+
+.active-link {
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+@media (max-width: 767px) {
+  .vehicle-switcher {
+    width: 10rem;
+  }
+}

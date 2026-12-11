@@ -1,0 +1,76 @@
+<section class="garage-page">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 class="text-2xl font-bold">{{ 'garage.title' | transloco }}</h2>
+      <p class="text-slate-600">{{ 'garage.description' | transloco }}</p>
+    </div>
+    <button mat-flat-button type="button" (click)="openAddVehicleDialog()">
+      <mat-icon>add</mat-icon>
+      {{ 'garage.addVehicle' | transloco }}
+    </button>
+  </div>
+
+  @if (vehicleContext.loading()) {
+    <p class="mt-8" aria-live="polite">{{ 'garage.loading' | transloco }}</p>
+  } @else if (vehicleContext.vehicles().length === 0) {
+    <div class="empty-state">
+      <mat-icon>garage</mat-icon>
+      <h3>{{ 'garage.emptyTitle' | transloco }}</h3>
+      <p>{{ 'garage.emptyDescription' | transloco }}</p>
+      <button mat-flat-button type="button" (click)="openAddVehicleDialog()">
+        {{ 'garage.addVehicle' | transloco }}
+      </button>
+    </div>
+  } @else {
+    <div class="vehicle-grid">
+      @for (vehicle of vehicleContext.vehicles(); track vehicle.id) {
+        <mat-card [class.active-card]="isSelected(vehicle)">
+          <mat-card-header>
+            <mat-card-title>{{ vehicle.make }} {{ vehicle.model }}</mat-card-title>
+            <mat-card-subtitle>{{ vehicle.productionYear }}</mat-card-subtitle>
+          </mat-card-header>
+
+          <mat-card-content>
+            @if (isSelected(vehicle)) {
+              <mat-chip-set aria-label="Active vehicle">
+                <mat-chip>{{ 'garage.active' | transloco }}</mat-chip>
+              </mat-chip-set>
+            }
+
+            <dl>
+              <div>
+                <dt>{{ 'garage.licensePlate' | transloco }}</dt>
+                <dd>{{ vehicle.licensePlate || ('garage.notSet' | transloco) }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'garage.fuelType' | transloco }}</dt>
+                <dd>
+                  <mat-chip-set>
+                    <mat-chip>
+                      {{ ('garage.fuelTypes.' + (vehicle.fuelType ?? '')) | transloco }}
+                    </mat-chip>
+                  </mat-chip-set>
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'garage.initialOdometer' | transloco }}</dt>
+                <dd>{{ vehicle.initialOdometerKm ?? 0 | number: '1.0-0' }} km</dd>
+              </div>
+            </dl>
+          </mat-card-content>
+
+          <mat-card-actions align="end">
+            <button
+              mat-button
+              type="button"
+              [disabled]="isSelected(vehicle)"
+              (click)="selectVehicle(vehicle)"
+            >
+              {{ isSelected(vehicle) ? ('garage.active' | transloco) : ('garage.select' | transloco) }}
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+  }
+</section>

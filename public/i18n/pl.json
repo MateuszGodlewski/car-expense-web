@@ -5,5 +5,54 @@
   "auth": {
     "login": "Zaloguj",
     "logout": "Wyloguj"
+  },
+  "common": {
+    "cancel": "Anuluj",
+    "close": "Zamknij"
+  },
+  "garage": {
+    "active": "Aktywny",
+    "addVehicle": "Dodaj pojazd",
+    "currency": "Waluta",
+    "description": "Zarzadzaj pojazdami w swoim garażu.",
+    "emptyDescription": "Dodaj pierwszy pojazd, aby rozpocząć śledzenie kosztów.",
+    "emptyTitle": "Twój garaż jest pusty",
+    "fuelType": "Rodzaj paliwa",
+    "fuelTypes": {
+      "PETROL": "Benzyna",
+      "DIESEL": "Diesel",
+      "LPG": "LPG",
+      "CNG": "CNG",
+      "HYBRID": "Hybryda",
+      "ELECTRIC": "Elektryczny"
+    },
+    "initialOdometer": "Początkowy licznik",
+    "licensePlate": "Numer rejestracyjny",
+    "loading": "Ładowanie pojazdów...",
+    "make": "Marka",
+    "model": "Model",
+    "notSet": "Nie ustawiono",
+    "productionYear": "Rok produkcji",
+    "select": "Wybierz",
+    "title": "Garaż",
+    "vehicleAdded": "Pojazd dodano pomyślnie.",
+    "vehicleAddError": "Nie udało się dodać pojazdu. Spróbuj ponownie."
+  },
+  "navigation": {
+    "dashboard": "Pulpit",
+    "expenses": "Wydatki",
+    "garage": "Garaż / pojazdy",
+    "reminders": "Przypomnienia"
+  },
+  "placeholder": {
+    "description": "Ta sekcja będzie dostępna wkrótce."
+  },
+  "shell": {
+    "toggleNavigation": "Przełącz nawigację",
+    "vehicle": "Pojazd"
+  },
+  "validation": {
+    "currency": "Wprowadź trzyznakowy kod waluty.",
+    "required": "To pole jest wymagane."
   }
 }
