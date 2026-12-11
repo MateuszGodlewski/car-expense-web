@@ -15,7 +15,7 @@ describe('VehicleContextService', () => {
   beforeEach(() => {
     localStorage.clear();
     vehiclesApi = {
-      getUserVehicles: vi.fn(() => of({ content: vehicles }))
+      getUserVehicles: vi.fn(() => of(vehicles))
     };
 
     TestBed.configureTestingModule({
@@ -49,15 +49,6 @@ describe('VehicleContextService', () => {
 
     expect(service.selectedVehicleId()).toBe('vehicle-2');
     expect(service.selectedVehicle()).toEqual(vehicles[1]);
-  });
-
-  it('accepts the generated array response shape', () => {
-    vehiclesApi.getUserVehicles.mockReturnValue(of(vehicles));
-    const service = TestBed.inject(VehicleContextService);
-
-    service.loadVehicles();
-
-    expect(service.vehicles()).toEqual(vehicles);
   });
 
   it('adds a vehicle and selects it', () => {

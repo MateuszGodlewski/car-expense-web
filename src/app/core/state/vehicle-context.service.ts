@@ -27,8 +27,7 @@ export class VehicleContextService {
       .getUserVehicles()
       .pipe(finalize(() => this.loadingState.set(false)))
       .subscribe({
-        next: (response) => {
-          const vehicles = this.extractVehicles(response);
+        next: (vehicles) => {
           this.vehiclesState.set(vehicles);
           this.resolveSelectedVehicle(vehicles);
         },
@@ -71,26 +70,5 @@ export class VehicleContextService {
 
   private readSelectedVehicleId(): string | null {
     return this.document.defaultView?.localStorage.getItem(SELECTED_VEHICLE_STORAGE_KEY) ?? null;
-  }
-
-  private extractVehicles(response: unknown): VehicleResponse[] {
-    if (Array.isArray(response)) {
-      return response;
-    }
-
-    if (
-      typeof response === 'object' &&
-      response !== null &&
-      'content' in response &&
-      Array.isArray(response.content)
-    ) {
-      return response.content.filter(
-        (vehicle): vehicle is VehicleResponse =>
-          typeof vehicle === 'object' && vehicle !== null
-      );
-    }
-
-    console.error('Unexpected vehicles response.', response);
-    return [];
   }
 }
