@@ -1,10 +1,39 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { OidcSecurityService } from 'angular-auth-oidc-client';
+import { of } from 'rxjs';
+
 import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [App],
+      imports: [
+        App,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            en: {
+              app: { addExpense: 'Add Expense' },
+              auth: { login: 'Login', logout: 'Logout' }
+            }
+          },
+          translocoConfig: {
+            defaultLang: 'en'
+          }
+        })
+      ],
+      providers: [
+        {
+          provide: OidcSecurityService,
+          useValue: {
+            authenticated: signal({ isAuthenticated: false, allConfigsAuthenticated: [] }),
+            userData: signal({ userData: {}, allUserData: [] }),
+            authorize: () => undefined,
+            logoff: () => of(undefined)
+          }
+        }
+      ]
     }).compileComponents();
   });
 

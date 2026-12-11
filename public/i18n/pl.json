@@ -1,1 +1,9 @@
-{}
+{
+  "app": {
+    "addExpense": "Dodaj wydatek"
+  },
+  "auth": {
+    "login": "Zaloguj",
+    "logout": "Wyloguj"
+  }
+}

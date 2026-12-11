@@ -1,1 +1,9 @@
-{}
+{
+  "app": {
+    "addExpense": "Add Expense"
+  },
+  "auth": {
+    "login": "Login",
+    "logout": "Logout"
+  }
+}
