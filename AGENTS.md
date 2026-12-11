@@ -6,6 +6,8 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - **Backend Integration:** Communicates via REST API with `car-expense-api` (Spring Boot). Prefer strongly typed DTO interfaces matching OpenAPI specifications.
 - **API Client Generation:** With `car-expense-api` running at `http://localhost:8080`, run `npm run api:generate` to regenerate the committed TypeScript Angular client in `src/app/core/api`.
 - **Authentication:** Keep OIDC integration in `src/app/core/auth/` (`auth.interceptor.ts`, `auth.guard.ts`, and `auth.service.ts`). Use `AuthService` signals (`isAuthenticated`, `userName`) and methods (`login`, `logout`) in components instead of injecting `OidcSecurityService` directly.
+- **Vehicle State:** Use `VehicleContextService` in `src/app/core/state/` for active vehicle selection and vehicle-list state.
+- **Feature Structure:** Keep feature-specific UI in `src/app/features/`; the Garage feature lives in `src/app/features/garage/`.
 - **Styling & UI:** Use **Tailwind CSS** utility classes for layout and spacing, paired with Angular Material for complex UI widgets (tables, datepickers, dialogs, charts).
 - **Internationalization (i18n):** Use **Transloco** for all user-facing text. Never hardcode Polish or English UI labels directly in HTML templates or TypeScript files – always add translation keys to `en.json` and `pl.json`.
 - **Financial & Measurement Formatting:** Always format monetary amounts, fuel volume (liters), and odometer readings consistently using locale-aware pipes or formatters.

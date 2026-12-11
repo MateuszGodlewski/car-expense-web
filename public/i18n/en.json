@@ -5,5 +5,54 @@
   "auth": {
     "login": "Login",
     "logout": "Logout"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "garage": {
+    "active": "Active",
+    "addVehicle": "Add Vehicle",
+    "currency": "Currency",
+    "description": "Manage the vehicles in your garage.",
+    "emptyDescription": "Add your first vehicle to start tracking costs.",
+    "emptyTitle": "Your garage is empty",
+    "fuelType": "Fuel type",
+    "fuelTypes": {
+      "PETROL": "Petrol",
+      "DIESEL": "Diesel",
+      "LPG": "LPG",
+      "CNG": "CNG",
+      "HYBRID": "Hybrid",
+      "ELECTRIC": "Electric"
+    },
+    "initialOdometer": "Initial odometer",
+    "licensePlate": "License plate",
+    "loading": "Loading vehicles...",
+    "make": "Make",
+    "model": "Model",
+    "notSet": "Not set",
+    "productionYear": "Production year",
+    "select": "Select",
+    "title": "Garage",
+    "vehicleAdded": "Vehicle added successfully.",
+    "vehicleAddError": "Could not add the vehicle. Please try again."
+  },
+  "navigation": {
+    "dashboard": "Dashboard",
+    "expenses": "Expenses",
+    "garage": "Garage / Vehicles",
+    "reminders": "Reminders"
+  },
+  "placeholder": {
+    "description": "This section is coming soon."
+  },
+  "shell": {
+    "toggleNavigation": "Toggle navigation",
+    "vehicle": "Vehicle"
+  },
+  "validation": {
+    "currency": "Enter a three-letter currency code.",
+    "required": "This field is required."
   }
 }
