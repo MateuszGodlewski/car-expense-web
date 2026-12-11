@@ -1,0 +1,171 @@
+<section class="expenses-page">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 class="text-2xl font-bold">{{ 'expenses.title' | transloco }}</h2>
+      <p class="text-slate-600">{{ 'expenses.description' | transloco }}</p>
+    </div>
+
+    @if (vehicleContext.selectedVehicle()) {
+      <div class="flex flex-wrap gap-2">
+        <button mat-stroked-button type="button" (click)="openFuelDialog()">
+          <mat-icon>local_gas_station</mat-icon>
+          {{ 'expenses.addFuelEntry' | transloco }}
+        </button>
+        <button mat-flat-button type="button" (click)="openExpenseDialog()">
+          <mat-icon>add</mat-icon>
+          {{ 'expenses.addExpense' | transloco }}
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (!vehicleContext.selectedVehicle()) {
+    <div class="empty-state">
+      <mat-icon>directions_car</mat-icon>
+      <h3>{{ 'expenses.noVehicleTitle' | transloco }}</h3>
+      <p>{{ 'expenses.noVehicleDescription' | transloco }}</p>
+      <a mat-flat-button routerLink="/garage">{{ 'expenses.goToGarage' | transloco }}</a>
+    </div>
+  } @else {
+    <mat-tab-group
+      class="mt-6"
+      [selectedIndex]="selectedTabIndex()"
+      (selectedIndexChange)="selectedTabIndex.set($event)"
+    >
+      <mat-tab [label]="'expenses.expensesTab' | transloco">
+        @if (loading()) {
+          <p class="table-message" aria-live="polite">{{ 'expenses.loading' | transloco }}</p>
+        } @else if (expenses().length === 0) {
+          <p class="table-message">{{ 'expenses.noExpenses' | transloco }}</p>
+        } @else {
+          <div class="table-container">
+            <table mat-table [dataSource]="expenses()">
+              <ng-container matColumnDef="date">
+                <th mat-header-cell *matHeaderCellDef>{{ 'expenses.date' | transloco }}</th>
+                <td mat-cell *matCellDef="let expense">
+                  {{ expense.expenseDate | date: 'mediumDate' }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="category">
+                <th mat-header-cell *matHeaderCellDef>{{ 'expenses.category' | transloco }}</th>
+                <td mat-cell *matCellDef="let expense">
+                  <mat-chip-set>
+                    <mat-chip [class]="'category-' + (expense.category ?? 'OTHER').toLowerCase()">
+                      {{ ('expenses.categories.' + (expense.category ?? 'OTHER')) | transloco }}
+                    </mat-chip>
+                  </mat-chip-set>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="title">
+                <th mat-header-cell *matHeaderCellDef>{{ 'expenses.titleColumn' | transloco }}</th>
+                <td mat-cell *matCellDef="let expense">{{ expense.title }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="odometer">
+                <th mat-header-cell *matHeaderCellDef>{{ 'expenses.odometer' | transloco }}</th>
+                <td mat-cell *matCellDef="let expense">
+                  {{ expense.odometerKm ?? '—' }}
+                  @if (expense.odometerKm !== undefined) {
+                    km
+                  }
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="amount">
+                <th mat-header-cell *matHeaderCellDef>{{ 'expenses.amount' | transloco }}</th>
+                <td mat-cell *matCellDef="let expense">
+                  {{ expense.amount ?? 0 | number: '1.2-2' }}
+                  {{ vehicleContext.selectedVehicle()?.currency }}
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="expenseColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: expenseColumns"></tr>
+            </table>
+          </div>
+
+          <mat-paginator
+            [length]="totalExpenses()"
+            [pageIndex]="pageIndex()"
+            [pageSize]="pageSize()"
+            [pageSizeOptions]="[10, 25, 50]"
+            (page)="onPageChange($event)"
+          />
+        }
+      </mat-tab>
+
+      <mat-tab [label]="'expenses.fuelTab' | transloco">
+        @if (fuelEntries().length === 0) {
+          <p class="table-message">{{ 'expenses.noFuelEntries' | transloco }}</p>
+        } @else {
+          <div class="table-container">
+            <table mat-table [dataSource]="fuelEntries()">
+              <ng-container matColumnDef="date">
+                <th mat-header-cell *matHeaderCellDef>{{ 'expenses.date' | transloco }}</th>
+                <td mat-cell *matCellDef="let entry">{{ entry.date | date: 'mediumDate' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="station">
+                <th mat-header-cell *matHeaderCellDef>{{ 'expenses.station' | transloco }}</th>
+                <td mat-cell *matCellDef="let entry">{{ entry.stationName || '—' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="odometer">
+                <th mat-header-cell *matHeaderCellDef>{{ 'expenses.odometer' | transloco }}</th>
+                <td mat-cell *matCellDef="let entry">
+                  {{ entry.odometerKm ?? '—' }}{{ entry.odometerKm !== undefined ? ' km' : '' }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="liters">
+                <th mat-header-cell *matHeaderCellDef>{{ 'expenses.liters' | transloco }}</th>
+                <td mat-cell *matCellDef="let entry">
+                  {{ entry.liters ?? '—' }}{{ entry.liters !== undefined ? ' L' : '' }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="pricePerLiter">
+                <th mat-header-cell *matHeaderCellDef>{{ 'expenses.pricePerLiter' | transloco }}</th>
+                <td mat-cell *matCellDef="let entry">
+                  {{ entry.pricePerLiter ?? '—' }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="fullTank">
+                <th mat-header-cell *matHeaderCellDef>{{ 'expenses.fullTank' | transloco }}</th>
+                <td mat-cell *matCellDef="let entry">
+                  <mat-icon [attr.aria-label]="entry.fullTank ? ('expenses.fullTankYes' | transloco) : ('expenses.fullTankNo' | transloco)">
+                    {{ entry.fullTank ? 'check_circle' : 'radio_button_unchecked' }}
+                  </mat-icon>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="consumption">
+                <th mat-header-cell *matHeaderCellDef>{{ 'expenses.consumption' | transloco }}</th>
+                <td mat-cell *matCellDef="let entry">
+                  {{ entry.consumptionPer100Km ?? '—' }}
+                  @if (entry.consumptionPer100Km !== undefined) {
+                    L/100km
+                  }
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="amount">
+                <th mat-header-cell *matHeaderCellDef>{{ 'expenses.totalCost' | transloco }}</th>
+                <td mat-cell *matCellDef="let entry">
+                  {{ entry.amount ?? 0 | number: '1.2-2' }}
+                  {{ vehicleContext.selectedVehicle()?.currency }}
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="fuelColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: fuelColumns"></tr>
+            </table>
+          </div>
+        }
+      </mat-tab>
+    </mat-tab-group>
+  }
+</section>
