@@ -10,6 +10,51 @@
     "cancel": "Cancel",
     "close": "Close"
   },
+  "expenses": {
+    "addExpense": "Add Expense",
+    "addFuelEntry": "Add Fuel Entry",
+    "amount": "Amount",
+    "category": "Category",
+    "categories": {
+      "MAINTENANCE": "Maintenance",
+      "INSURANCE": "Insurance",
+      "TAX": "Tax",
+      "INSPECTION": "Inspection",
+      "OTHER": "Other"
+    },
+    "consumption": "Consumption",
+    "date": "Date",
+    "description": "Track vehicle expenses and fuel entries.",
+    "expenseAdded": "Expense added successfully.",
+    "expenseAddError": "Could not add the expense. Please try again.",
+    "expensesTab": "All Expenses",
+    "fullTank": "Full tank",
+    "fullTankNo": "No",
+    "fullTankYes": "Yes",
+    "fuelAdded": "Fuel entry added successfully.",
+    "fuelAddError": "Could not add the fuel entry. Please try again.",
+    "fuelEntryTitle": "Fuel",
+    "fuelTab": "Fuel Log",
+    "goToGarage": "Go to Garage",
+    "liters": "Liters",
+    "loading": "Loading expenses...",
+    "noExpenses": "No expenses recorded for this vehicle.",
+    "noFuelEntries": "No fuel entries recorded for this vehicle.",
+    "noVehicleDescription": "Select or add a vehicle in Garage to manage expenses.",
+    "noVehicleTitle": "No active vehicle",
+    "notes": "Notes",
+    "odometer": "Odometer",
+    "pricePerLiter": "Price per liter",
+    "replacedParts": "Replaced parts",
+    "saveExpense": "Save Expense",
+    "saveFuelEntry": "Save Fuel Entry",
+    "station": "Station",
+    "title": "Expenses & Fuel",
+    "titleColumn": "Title",
+    "totalCost": "Total Cost",
+    "warrantyUntil": "Warranty until",
+    "workshop": "Workshop"
+  },
   "garage": {
     "active": "Active",
     "addVehicle": "Add Vehicle",
@@ -53,6 +98,7 @@
   },
   "validation": {
     "currency": "Enter a three-letter currency code.",
+    "positive": "Enter a value greater than zero.",
     "required": "This field is required."
   }
 }

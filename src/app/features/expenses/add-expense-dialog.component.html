@@ -1,0 +1,70 @@
+<h2 mat-dialog-title>{{ 'expenses.addExpense' | transloco }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content class="grid gap-2 sm:grid-cols-2">
+    <mat-form-field>
+      <mat-label>{{ 'expenses.category' | transloco }}</mat-label>
+      <mat-select formControlName="category">
+        @for (category of categories; track category) {
+          <mat-option [value]="category">
+            {{ ('expenses.categories.' + category) | transloco }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'expenses.title' | transloco }}</mat-label>
+      <input matInput formControlName="title" maxlength="150" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'expenses.date' | transloco }}</mat-label>
+      <input matInput type="date" formControlName="expenseDate" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'expenses.amount' | transloco }}</mat-label>
+      <input matInput type="number" formControlName="amount" min="0.01" step="0.01" />
+      @if (form.controls.amount.hasError('min')) {
+        <mat-error>{{ 'validation.positive' | transloco }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'expenses.odometer' | transloco }}</mat-label>
+      <input matInput type="number" formControlName="odometerKm" min="0" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'expenses.notes' | transloco }}</mat-label>
+      <input matInput formControlName="notes" />
+    </mat-form-field>
+
+    @if (form.controls.category.value === maintenanceCategory) {
+      <mat-form-field>
+        <mat-label>{{ 'expenses.workshop' | transloco }}</mat-label>
+        <input matInput formControlName="workshopName" />
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>{{ 'expenses.replacedParts' | transloco }}</mat-label>
+        <input matInput formControlName="replacedParts" />
+      </mat-form-field>
+
+      <mat-form-field class="sm:col-span-2">
+        <mat-label>{{ 'expenses.warrantyUntil' | transloco }}</mat-label>
+        <input matInput type="date" formControlName="warrantyUntil" />
+      </mat-form-field>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button mat-flat-button type="submit" [disabled]="form.invalid || submitting()">
+      {{ 'expenses.saveExpense' | transloco }}
+    </button>
+  </mat-dialog-actions>
+</form>

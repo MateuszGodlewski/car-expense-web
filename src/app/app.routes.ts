@@ -27,8 +27,10 @@ export const routes: Routes = [
       },
       {
         path: 'expenses',
-        component: PlaceholderComponent,
-        data: { titleKey: 'navigation.expenses' }
+        loadComponent: () =>
+          import('./features/expenses/expenses.component').then(
+            (module) => module.ExpensesComponent
+          )
       },
       {
         path: 'reminders',

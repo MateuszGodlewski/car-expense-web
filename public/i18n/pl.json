@@ -10,6 +10,51 @@
     "cancel": "Anuluj",
     "close": "Zamknij"
   },
+  "expenses": {
+    "addExpense": "Dodaj wydatek",
+    "addFuelEntry": "Dodaj tankowanie",
+    "amount": "Kwota",
+    "category": "Kategoria",
+    "categories": {
+      "MAINTENANCE": "Serwis",
+      "INSURANCE": "Ubezpieczenie",
+      "TAX": "Podatek",
+      "INSPECTION": "Przegląd",
+      "OTHER": "Inne"
+    },
+    "consumption": "Zużycie",
+    "date": "Data",
+    "description": "Śledź wydatki i tankowania pojazdu.",
+    "expenseAdded": "Wydatek dodano pomyślnie.",
+    "expenseAddError": "Nie udało się dodać wydatku. Spróbuj ponownie.",
+    "expensesTab": "Wszystkie wydatki",
+    "fullTank": "Pełny bak",
+    "fullTankNo": "Nie",
+    "fullTankYes": "Tak",
+    "fuelAdded": "Tankowanie dodano pomyślnie.",
+    "fuelAddError": "Nie udało się dodać tankowania. Spróbuj ponownie.",
+    "fuelEntryTitle": "Paliwo",
+    "fuelTab": "Historia tankowania",
+    "goToGarage": "Przejdź do garażu",
+    "liters": "Litry",
+    "loading": "Ładowanie wydatków...",
+    "noExpenses": "Brak wydatków dla tego pojazdu.",
+    "noFuelEntries": "Brak tankowań dla tego pojazdu.",
+    "noVehicleDescription": "Wybierz lub dodaj pojazd w garażu, aby zarządzać wydatkami.",
+    "noVehicleTitle": "Brak aktywnego pojazdu",
+    "notes": "Notatki",
+    "odometer": "Liczniki",
+    "pricePerLiter": "Cena za litr",
+    "replacedParts": "Wymienione części",
+    "saveExpense": "Zapisz wydatek",
+    "saveFuelEntry": "Zapisz tankowanie",
+    "station": "Stacja",
+    "title": "Wydatki i paliwo",
+    "titleColumn": "Tytuł",
+    "totalCost": "Łączny koszt",
+    "warrantyUntil": "Gwarancja do",
+    "workshop": "Warsztat"
+  },
   "garage": {
     "active": "Aktywny",
     "addVehicle": "Dodaj pojazd",
@@ -53,6 +98,7 @@
   },
   "validation": {
     "currency": "Wprowadź trzyznakowy kod waluty.",
+    "positive": "Wprowadź wartość większą od zera.",
     "required": "To pole jest wymagane."
   }
 }
