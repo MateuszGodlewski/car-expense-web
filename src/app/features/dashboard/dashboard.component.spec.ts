@@ -10,6 +10,7 @@ import {
   VehicleResponse
 } from '../../core/api';
 import { VehicleContextService } from '../../core/state/vehicle-context.service';
+import { ThemeService } from '../../core/theme/theme.service';
 import { DashboardComponent } from './dashboard.component';
 
 vi.mock('chart.js', () => {
@@ -119,6 +120,12 @@ describe('DashboardComponent', () => {
                 }
               ])
             )
+          }
+        },
+        {
+          provide: ThemeService,
+          useValue: {
+            isDark: signal(false)
           }
         }
       ]

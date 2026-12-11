@@ -1,5 +1,7 @@
 .garage-page {
+  min-height: calc(100vh - 64px);
   padding: 2rem;
+  background: var(--mat-sys-surface-container-low);
 }
 
 .vehicle-grid {
@@ -10,7 +12,8 @@
 }
 
 .active-card {
-  border: 2px solid var(--mat-sys-primary);
+  border-color: var(--mat-sys-primary);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--mat-sys-primary) 18%, transparent);
 }
 
 mat-card-content {

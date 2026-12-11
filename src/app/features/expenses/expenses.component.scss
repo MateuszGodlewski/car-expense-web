@@ -1,5 +1,7 @@
 .expenses-page {
+  min-height: calc(100vh - 64px);
   padding: 2rem;
+  background: var(--mat-sys-surface-container-low);
 }
 
 .empty-state {
@@ -24,6 +26,10 @@
 .table-container {
   overflow-x: auto;
   margin-top: 1rem;
+  padding: 0.5rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 1rem;
+  background: var(--mat-sys-surface);
 }
 
 .table-message {

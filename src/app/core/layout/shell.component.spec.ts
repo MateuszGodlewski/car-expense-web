@@ -7,6 +7,7 @@ import { of } from 'rxjs';
 
 import { AuthService } from '../auth/auth.service';
 import { VehicleContextService } from '../state/vehicle-context.service';
+import { ThemeService } from '../theme/theme.service';
 import { ShellComponent } from './shell.component';
 
 describe('ShellComponent', () => {
@@ -28,7 +29,10 @@ describe('ShellComponent', () => {
               },
               shell: {
                 toggleNavigation: 'Toggle navigation',
-                vehicle: 'Vehicle'
+                vehicle: 'Vehicle',
+                toggleLanguage: 'Toggle language',
+                useDarkTheme: 'Use dark theme',
+                useLightTheme: 'Use light theme'
               }
             }
           },
@@ -62,6 +66,13 @@ describe('ShellComponent', () => {
             loading: signal(false),
             loadVehicles: vi.fn(),
             selectVehicle: vi.fn()
+          }
+        },
+        {
+          provide: ThemeService,
+          useValue: {
+            isDark: signal(false),
+            toggleTheme: vi.fn()
           }
         }
       ]

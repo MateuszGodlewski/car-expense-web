@@ -22,6 +22,7 @@
       "OTHER": "Inne"
     },
     "categoryBreakdown": "Struktura kosztów",
+    "categoryChartLabel": "Struktura kosztów według kategorii",
     "costPer100Km": "Koszt na 100 km",
     "description": "Całkowity koszt użytkowania pojazdu w skrócie.",
     "distanceUnavailable": "Dystans nie jest dostępny w API analitycznym.",
@@ -29,6 +30,7 @@
     "emptyTitle": "Witaj w CarExpense",
     "loading": "Ładowanie analityki...",
     "monthlyBreakdown": "Wydatki miesięczne",
+    "monthlyChartLabel": "Wykres wydatków miesięcznych",
     "monthlyExpenses": "Wydatki miesięczne",
     "noReminders": "Brak nadchodzących przypomnień.",
     "title": "Pulpit",
@@ -157,6 +159,9 @@
   },
   "shell": {
     "toggleNavigation": "Przełącz nawigację",
+    "toggleLanguage": "Zmień język",
+    "useDarkTheme": "Użyj ciemnego motywu",
+    "useLightTheme": "Użyj jasnego motywu",
     "vehicle": "Pojazd"
   },
   "validation": {

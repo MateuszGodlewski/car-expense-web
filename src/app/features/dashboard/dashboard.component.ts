@@ -27,6 +27,7 @@ import {
   Summary
 } from '../../core/api';
 import { VehicleContextService } from '../../core/state/vehicle-context.service';
+import { ThemeService } from '../../core/theme/theme.service';
 
 Chart.register(
   ArcElement,
@@ -56,6 +57,7 @@ export class DashboardComponent {
   private readonly analyticsApi = inject(AnalyticsControllerService);
   private readonly reminderApi = inject(ReminderControllerService);
   private readonly transloco = inject(TranslocoService);
+  private readonly theme = inject(ThemeService);
   protected readonly vehicleContext = inject(VehicleContextService);
 
   private readonly categoryCanvas = viewChild<ElementRef<HTMLCanvasElement>>('categoryChart');
@@ -83,6 +85,7 @@ export class DashboardComponent {
     });
 
     effect(() => {
+      this.theme.isDark();
       const summary = this.summary();
       const monthlyCosts = this.monthlyCosts();
       const categoryCanvas = this.categoryCanvas();
@@ -128,6 +131,7 @@ export class DashboardComponent {
   }
 
   private renderCategoryChart(canvas: HTMLCanvasElement, categories: CategoryCost[]): void {
+    const colors = this.chartColors();
     this.categoryChart?.destroy();
     this.categoryChart = new Chart(canvas, {
       type: 'doughnut',
@@ -146,13 +150,21 @@ export class DashboardComponent {
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-          legend: { position: 'bottom' }
+          legend: {
+            position: 'bottom',
+            labels: { color: colors.text }
+          },
+          tooltip: {
+            titleColor: colors.text,
+            bodyColor: colors.text
+          }
         }
       }
     });
   }
 
   private renderMonthlyChart(canvas: HTMLCanvasElement, monthlyCosts: MonthlyCost[]): void {
+    const colors = this.chartColors();
     this.monthlyChart?.destroy();
     this.monthlyChart = new Chart(canvas, {
       type: 'bar',
@@ -171,9 +183,34 @@ export class DashboardComponent {
         responsive: true,
         maintainAspectRatio: false,
         scales: {
-          y: { beginAtZero: true }
+          x: {
+            ticks: { color: colors.text },
+            grid: { color: colors.grid }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { color: colors.text },
+            grid: { color: colors.grid }
+          }
+        },
+        plugins: {
+          legend: {
+            labels: { color: colors.text }
+          },
+          tooltip: {
+            titleColor: colors.text,
+            bodyColor: colors.text
+          }
         }
       }
     });
+  }
+
+  private chartColors(): { text: string; grid: string } {
+    const styles = getComputedStyle(document.documentElement);
+    return {
+      text: styles.getPropertyValue('--mat-sys-on-surface').trim(),
+      grid: styles.getPropertyValue('--mat-sys-outline-variant').trim()
+    };
   }
 }

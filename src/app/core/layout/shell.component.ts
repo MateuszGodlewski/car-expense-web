@@ -8,12 +8,14 @@ import { MatListModule } from '@angular/material/list';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { map } from 'rxjs';
 
 import { AuthService } from '../auth/auth.service';
 import { VehicleContextService } from '../state/vehicle-context.service';
+import { ThemeService } from '../theme/theme.service';
 import { AddVehicleDialogComponent } from '../../features/garage/add-vehicle-dialog.component';
 
 const ADD_VEHICLE_OPTION = '__add_vehicle__';
@@ -28,6 +30,7 @@ const ADD_VEHICLE_OPTION = '__add_vehicle__';
     MatSelectModule,
     MatSidenavModule,
     MatToolbarModule,
+    MatTooltipModule,
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
@@ -39,6 +42,8 @@ const ADD_VEHICLE_OPTION = '__add_vehicle__';
 export class ShellComponent {
   protected readonly auth = inject(AuthService);
   protected readonly vehicleContext = inject(VehicleContextService);
+  protected readonly theme = inject(ThemeService);
+  private readonly transloco = inject(TranslocoService);
   private readonly dialog = inject(MatDialog);
   private readonly breakpointObserver = inject(BreakpointObserver);
   private hasLoadedVehicles = false;
@@ -49,6 +54,9 @@ export class ShellComponent {
   );
   protected readonly sidenavOpened = signal(false);
   protected readonly addVehicleOption = ADD_VEHICLE_OPTION;
+  protected readonly activeLanguage = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang()
+  });
 
   constructor() {
     effect(() => {
@@ -65,6 +73,11 @@ export class ShellComponent {
 
   protected toggleSidenav(): void {
     this.sidenavOpened.update((opened) => !opened);
+  }
+
+  protected toggleLanguage(): void {
+    const nextLanguage = this.transloco.getActiveLang() === 'pl' ? 'en' : 'pl';
+    this.transloco.setActiveLang(nextLanguage);
   }
 
   protected onVehicleSelectionChange(event: MatSelectChange): void {
