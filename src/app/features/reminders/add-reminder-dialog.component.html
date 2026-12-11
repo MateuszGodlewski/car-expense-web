@@ -1,0 +1,57 @@
+<h2 mat-dialog-title>{{ 'reminders.addReminder' | transloco }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content class="grid gap-2 sm:grid-cols-2">
+    <mat-form-field>
+      <mat-label>{{ 'reminders.type' | transloco }}</mat-label>
+      <mat-select formControlName="type">
+        @for (type of reminderTypes; track type) {
+          <mat-option [value]="type">
+            {{ ('reminders.types.' + type) | transloco }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'reminders.title' | transloco }}</mat-label>
+      <input matInput formControlName="title" maxlength="150" />
+      @if (form.controls.title.hasError('required')) {
+        <mat-error>{{ 'validation.required' | transloco }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'reminders.dueDate' | transloco }}</mat-label>
+      <input matInput type="date" formControlName="dueDate" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'reminders.dueOdometer' | transloco }}</mat-label>
+      <input matInput type="number" formControlName="dueOdometerKm" min="0.01" />
+      @if (form.controls.dueOdometerKm.hasError('min')) {
+        <mat-error>{{ 'validation.positive' | transloco }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field class="sm:col-span-2">
+      <mat-label>{{ 'reminders.notes' | transloco }}</mat-label>
+      <textarea matInput formControlName="notes"></textarea>
+    </mat-form-field>
+
+    @if (form.hasError('dueDateOrOdometerRequired') && form.touched) {
+      <p class="sm:col-span-2 text-sm text-red-700">
+        {{ 'reminders.dueRequirement' | transloco }}
+      </p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button mat-flat-button type="submit" [disabled]="form.invalid || submitting()">
+      {{ 'reminders.saveReminder' | transloco }}
+    </button>
+  </mat-dialog-actions>
+</form>

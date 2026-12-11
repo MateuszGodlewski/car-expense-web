@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 
 import { authGuard } from './core/auth/auth.guard';
 import { ShellComponent } from './core/layout/shell.component';
-import { PlaceholderComponent } from './features/placeholder.component';
 
 export const routes: Routes = [
   {
@@ -13,7 +12,7 @@ export const routes: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        redirectTo: 'garage'
+        redirectTo: 'dashboard'
       },
       {
         path: 'garage',
@@ -22,8 +21,10 @@ export const routes: Routes = [
       },
       {
         path: 'dashboard',
-        component: PlaceholderComponent,
-        data: { titleKey: 'navigation.dashboard' }
+        loadComponent: () =>
+          import('./features/dashboard/dashboard.component').then(
+            (module) => module.DashboardComponent
+          )
       },
       {
         path: 'expenses',
@@ -34,8 +35,10 @@ export const routes: Routes = [
       },
       {
         path: 'reminders',
-        component: PlaceholderComponent,
-        data: { titleKey: 'navigation.reminders' }
+        loadComponent: () =>
+          import('./features/reminders/reminders.component').then(
+            (module) => module.RemindersComponent
+          )
       }
     ]
   },

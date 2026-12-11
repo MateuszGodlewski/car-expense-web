@@ -1,0 +1,84 @@
+<section class="reminders-page">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 class="text-2xl font-bold">{{ 'reminders.title' | transloco }}</h2>
+      <p class="text-slate-600">{{ 'reminders.description' | transloco }}</p>
+    </div>
+    @if (vehicleContext.selectedVehicle()) {
+      <button mat-flat-button type="button" (click)="openAddReminderDialog()">
+        <mat-icon>add</mat-icon>
+        {{ 'reminders.addReminder' | transloco }}
+      </button>
+    }
+  </div>
+
+  @if (!vehicleContext.selectedVehicle()) {
+    <div class="empty-state">
+      <mat-icon>notifications_none</mat-icon>
+      <h3>{{ 'reminders.noVehicleTitle' | transloco }}</h3>
+      <p>{{ 'reminders.noVehicleDescription' | transloco }}</p>
+      <a mat-flat-button routerLink="/garage">{{ 'reminders.goToGarage' | transloco }}</a>
+    </div>
+  } @else if (loading()) {
+    <p class="table-message" aria-live="polite">{{ 'reminders.loading' | transloco }}</p>
+  } @else if (reminders().length === 0) {
+    <div class="empty-state">
+      <mat-icon>notifications_off</mat-icon>
+      <h3>{{ 'reminders.emptyTitle' | transloco }}</h3>
+      <p>{{ 'reminders.emptyDescription' | transloco }}</p>
+    </div>
+  } @else {
+    <div class="reminder-grid">
+      @for (reminder of reminders(); track reminder.id) {
+        <mat-card [class.completed-card]="reminder.completed">
+          <mat-card-header>
+            <mat-card-title>{{ reminder.title }}</mat-card-title>
+            <mat-card-subtitle>
+              {{ ('reminders.types.' + (reminder.type ?? 'OTHER')) | transloco }}
+            </mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <mat-chip-set>
+              <mat-chip [class]="statusClass(reminder)">
+                {{ ('reminders.statuses.' + (reminder.status ?? 'UPCOMING')) | transloco }}
+              </mat-chip>
+            </mat-chip-set>
+
+            <dl>
+              @if (reminder.dueDate) {
+                <div>
+                  <dt>{{ 'reminders.dueDate' | transloco }}</dt>
+                  <dd>{{ reminder.dueDate | date: 'mediumDate' }}</dd>
+                </div>
+              }
+              @if (reminder.dueOdometerKm !== undefined) {
+                <div>
+                  <dt>{{ 'reminders.dueOdometer' | transloco }}</dt>
+                  <dd>{{ reminder.dueOdometerKm }} km</dd>
+                </div>
+              }
+              @if (reminder.notes) {
+                <div>
+                  <dt>{{ 'reminders.notes' | transloco }}</dt>
+                  <dd>{{ reminder.notes }}</dd>
+                </div>
+              }
+            </dl>
+          </mat-card-content>
+          <mat-card-actions align="end">
+            @if (!reminder.completed) {
+              <button mat-button type="button" (click)="markComplete(reminder)">
+                <mat-icon>check_circle</mat-icon>
+                {{ 'reminders.markComplete' | transloco }}
+              </button>
+            }
+            <button mat-button type="button" (click)="deleteReminder(reminder)">
+              <mat-icon>delete</mat-icon>
+              {{ 'reminders.delete' | transloco }}
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+  }
+</section>

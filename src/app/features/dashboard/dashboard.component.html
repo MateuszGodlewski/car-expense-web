@@ -1,0 +1,112 @@
+<section class="dashboard-page">
+  <div>
+    <h2 class="text-2xl font-bold">{{ 'dashboard.title' | transloco }}</h2>
+    <p class="text-slate-600">{{ 'dashboard.description' | transloco }}</p>
+  </div>
+
+  @if (!hasVehicle()) {
+    <mat-card class="empty-state">
+      <mat-card-content>
+        <mat-icon>directions_car</mat-icon>
+        <h3>{{ 'dashboard.emptyTitle' | transloco }}</h3>
+        <p>{{ 'dashboard.emptyDescription' | transloco }}</p>
+        <a mat-flat-button routerLink="/garage">{{ 'dashboard.addFirstVehicle' | transloco }}</a>
+      </mat-card-content>
+    </mat-card>
+  } @else if (loading()) {
+    <p class="table-message" aria-live="polite">{{ 'dashboard.loading' | transloco }}</p>
+  } @else if (summary(); as summary) {
+    <div class="kpi-grid">
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>{{ 'dashboard.totalCost' | transloco }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <strong>{{ summary.totalCost ?? 0 | number: '1.2-2' }}</strong>
+          <span>{{ vehicleContext.selectedVehicle()?.currency }}</span>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>{{ 'dashboard.costPer100Km' | transloco }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <strong>{{ summary.costPer100Km ?? 0 | number: '1.2-2' }}</strong>
+          <span>{{ vehicleContext.selectedVehicle()?.currency }}/100 km</span>
+          <small>{{ summary.costPerKm ?? 0 | number: '1.3-3' }} {{ vehicleContext.selectedVehicle()?.currency }}/km</small>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>{{ 'dashboard.averageConsumption' | transloco }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <strong>{{ summary.averageConsumptionPer100Km ?? 0 | number: '1.2-2' }} l/100km</strong>
+          <small>
+            {{ summary.averagePricePerLiter ?? 0 | number: '1.2-2' }}
+            {{ vehicleContext.selectedVehicle()?.currency }}/L
+          </small>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>{{ 'dashboard.trackedDistance' | transloco }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <strong>—</strong>
+          <small>{{ 'dashboard.distanceUnavailable' | transloco }}</small>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div class="chart-grid">
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>{{ 'dashboard.categoryBreakdown' | transloco }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-container">
+            <canvas #categoryChart aria-label="Cost breakdown by category"></canvas>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>{{ 'dashboard.monthlyBreakdown' | transloco }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-container">
+            <canvas #monthlyChart aria-label="Monthly expenses"></canvas>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <mat-card class="reminders-card">
+      <mat-card-header>
+        <mat-card-title>{{ 'dashboard.upcomingReminders' | transloco }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @if (upcomingReminders().length === 0) {
+          <p>{{ 'dashboard.noReminders' | transloco }}</p>
+        } @else {
+          <ul>
+            @for (reminder of upcomingReminders(); track reminder.id) {
+              <li>
+                <span>{{ reminder.title }}</span>
+                <span class="status-badge" [class.overdue]="reminder.status === 'OVERDUE'">
+                  {{ ('reminders.statuses.' + (reminder.status ?? 'UPCOMING')) | transloco }}
+                </span>
+              </li>
+            }
+          </ul>
+        }
+        <a mat-button routerLink="/reminders">{{ 'dashboard.viewAllReminders' | transloco }}</a>
+      </mat-card-content>
+    </mat-card>
+  }
+</section>
