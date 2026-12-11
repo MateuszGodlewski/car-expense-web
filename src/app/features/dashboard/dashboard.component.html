@@ -17,8 +17,9 @@
     <p class="table-message" aria-live="polite">{{ 'dashboard.loading' | transloco }}</p>
   } @else if (summary(); as summary) {
     <div class="kpi-grid">
-      <mat-card>
+      <mat-card class="kpi-card">
         <mat-card-header>
+          <span class="kpi-icon primary"><mat-icon>account_balance_wallet</mat-icon></span>
           <mat-card-title>{{ 'dashboard.totalCost' | transloco }}</mat-card-title>
         </mat-card-header>
         <mat-card-content>
@@ -27,8 +28,9 @@
         </mat-card-content>
       </mat-card>
 
-      <mat-card>
+      <mat-card class="kpi-card">
         <mat-card-header>
+          <span class="kpi-icon tertiary"><mat-icon>route</mat-icon></span>
           <mat-card-title>{{ 'dashboard.costPer100Km' | transloco }}</mat-card-title>
         </mat-card-header>
         <mat-card-content>
@@ -38,8 +40,9 @@
         </mat-card-content>
       </mat-card>
 
-      <mat-card>
+      <mat-card class="kpi-card">
         <mat-card-header>
+          <span class="kpi-icon secondary"><mat-icon>local_gas_station</mat-icon></span>
           <mat-card-title>{{ 'dashboard.averageConsumption' | transloco }}</mat-card-title>
         </mat-card-header>
         <mat-card-content>
@@ -51,8 +54,9 @@
         </mat-card-content>
       </mat-card>
 
-      <mat-card>
+      <mat-card class="kpi-card">
         <mat-card-header>
+          <span class="kpi-icon neutral"><mat-icon>speed</mat-icon></span>
           <mat-card-title>{{ 'dashboard.trackedDistance' | transloco }}</mat-card-title>
         </mat-card-header>
         <mat-card-content>
@@ -69,7 +73,7 @@
         </mat-card-header>
         <mat-card-content>
           <div class="chart-container">
-            <canvas #categoryChart aria-label="Cost breakdown by category"></canvas>
+            <canvas #categoryChart [attr.aria-label]="'dashboard.categoryChartLabel' | transloco"></canvas>
           </div>
         </mat-card-content>
       </mat-card>
@@ -80,7 +84,7 @@
         </mat-card-header>
         <mat-card-content>
           <div class="chart-container">
-            <canvas #monthlyChart aria-label="Monthly expenses"></canvas>
+            <canvas #monthlyChart [attr.aria-label]="'dashboard.monthlyChartLabel' | transloco"></canvas>
           </div>
         </mat-card-content>
       </mat-card>

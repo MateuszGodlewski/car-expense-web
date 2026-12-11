@@ -1,7 +1,9 @@
 .reminders-page {
   display: grid;
   gap: 1.5rem;
+  min-height: calc(100vh - 64px);
   padding: 2rem;
+  background: var(--mat-sys-surface-container-low);
 }
 
 .reminder-grid {

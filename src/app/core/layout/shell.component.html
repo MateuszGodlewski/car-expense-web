@@ -32,6 +32,26 @@
 
   <span class="grow"></span>
 
+  <button
+    mat-icon-button
+    type="button"
+    [matTooltip]="'shell.toggleLanguage' | transloco"
+    [attr.aria-label]="'shell.toggleLanguage' | transloco"
+    (click)="toggleLanguage()"
+  >
+    {{ activeLanguage() === 'pl' ? 'EN' : 'PL' }}
+  </button>
+
+  <button
+    mat-icon-button
+    type="button"
+    [matTooltip]="(theme.isDark() ? 'shell.useLightTheme' : 'shell.useDarkTheme') | transloco"
+    [attr.aria-label]="(theme.isDark() ? 'shell.useLightTheme' : 'shell.useDarkTheme') | transloco"
+    (click)="theme.toggleTheme()"
+  >
+    <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+  </button>
+
   @if (auth.isAuthenticated()) {
     <span class="hidden sm:inline">{{ auth.userName() }}</span>
     <button mat-button type="button" (click)="auth.logout()">

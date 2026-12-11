@@ -22,6 +22,7 @@
       "OTHER": "Other"
     },
     "categoryBreakdown": "Cost breakdown",
+    "categoryChartLabel": "Cost breakdown by category",
     "costPer100Km": "Cost per 100 km",
     "description": "Your vehicle's total cost of ownership at a glance.",
     "distanceUnavailable": "Distance is not provided by the analytics API.",
@@ -29,6 +30,7 @@
     "emptyTitle": "Welcome to CarExpense",
     "loading": "Loading analytics...",
     "monthlyBreakdown": "Monthly expenses",
+    "monthlyChartLabel": "Monthly expenses chart",
     "monthlyExpenses": "Monthly expenses",
     "noReminders": "No upcoming reminders.",
     "title": "Dashboard",
@@ -157,6 +159,9 @@
   },
   "shell": {
     "toggleNavigation": "Toggle navigation",
+    "toggleLanguage": "Switch language",
+    "useDarkTheme": "Use dark theme",
+    "useLightTheme": "Use light theme",
     "vehicle": "Vehicle"
   },
   "validation": {

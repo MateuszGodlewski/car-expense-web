@@ -1,7 +1,9 @@
 .dashboard-page {
   display: grid;
   gap: 1.5rem;
+  min-height: calc(100vh - 64px);
   padding: 2rem;
+  background: var(--mat-sys-surface-container-low);
 }
 
 .kpi-grid,
@@ -17,6 +19,45 @@
   align-items: baseline;
   gap: 0.35rem;
   padding-top: 1rem;
+}
+
+.kpi-card {
+  overflow: hidden;
+}
+
+.kpi-card mat-card-header {
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.kpi-icon {
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+}
+
+.kpi-icon.primary {
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+.kpi-icon.secondary {
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.kpi-icon.tertiary {
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+}
+
+.kpi-icon.neutral {
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
 }
 
 .kpi-grid strong {
