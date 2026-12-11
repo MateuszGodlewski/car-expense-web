@@ -1,0 +1,11 @@
+export * from './analyticsController.service';
+import { AnalyticsControllerService } from './analyticsController.service';
+export * from './expenseController.service';
+import { ExpenseControllerService } from './expenseController.service';
+export * from './fuelController.service';
+import { FuelControllerService } from './fuelController.service';
+export * from './reminderController.service';
+import { ReminderControllerService } from './reminderController.service';
+export * from './vehicles.service';
+import { VehiclesService } from './vehicles.service';
+export const APIS = [AnalyticsControllerService, ExpenseControllerService, FuelControllerService, ReminderControllerService, VehiclesService];

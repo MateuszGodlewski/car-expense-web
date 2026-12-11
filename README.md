@@ -36,6 +36,16 @@ ng build
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
+## API client
+
+With `car-expense-api` running at `http://localhost:8080`, regenerate the committed TypeScript Angular API client from its OpenAPI specification:
+
+```bash
+npm run api:generate
+```
+
+The generated files are stored in `src/app/core/api` and are included in the repository, so a backend instance is not required to build the application.
+
 ## Running unit tests
 
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
