@@ -14,8 +14,10 @@ import { ExpensesComponent } from './expenses.component';
 
 describe('ExpensesComponent', () => {
   let fixture: ComponentFixture<ExpensesComponent>;
+  let component: ExpensesComponent;
   let expenseApi: { list1: ReturnType<typeof vi.fn> };
   let fuelApi: { history: ReturnType<typeof vi.fn> };
+  let dialog: { open: ReturnType<typeof vi.fn> };
   const selectedVehicleId = signal<string | null>('vehicle-1');
   const selectedVehicle = signal<VehicleResponse | null>({
     id: 'vehicle-1',
@@ -36,8 +38,20 @@ describe('ExpensesComponent', () => {
     };
     fuelApi = {
       history: vi.fn(() =>
-        of([{ expenseId: 'fuel-1', liters: 40, pricePerLiter: 6.25 }])
+        of([
+          {
+            expenseId: 'fuel-1',
+            liters: 40,
+            pricePerLiter: 6.25,
+            consumptionPer100Km: 6.5
+          }
+        ])
       )
+    };
+    dialog = {
+      open: vi.fn(() => ({
+        afterClosed: () => of(true)
+      }))
     };
 
     await TestBed.configureTestingModule({
@@ -51,6 +65,7 @@ describe('ExpensesComponent', () => {
                 addFuelEntry: 'Add Fuel Entry',
                 amount: 'Amount',
                 category: 'Category',
+                consumption: 'Consumption',
                 description: 'Track expenses.',
                 expensesTab: 'Expenses',
                 fuelTab: 'Fuel',
@@ -58,6 +73,9 @@ describe('ExpensesComponent', () => {
                 noExpenses: 'No expenses',
                 noFuelEntries: 'No fuel entries',
                 odometer: 'Odometer',
+                pricePerLiter: 'Price per liter',
+                station: 'Station',
+                totalCost: 'Total cost',
                 title: 'Expenses & Fuel'
               }
             }
@@ -85,12 +103,13 @@ describe('ExpensesComponent', () => {
         },
         {
           provide: MatDialog,
-          useValue: { open: vi.fn() }
+          useValue: dialog
         }
       ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ExpensesComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
@@ -105,5 +124,32 @@ describe('ExpensesComponent', () => {
 
     expect(expenseApi.list1).toHaveBeenCalledWith('vehicle-2', 0, 10);
     expect(fuelApi.history).toHaveBeenCalledWith('vehicle-2');
+  });
+
+  it('loads calculated fuel consumption from the typed API response', () => {
+    component.selectedTabIndex.set(1);
+
+    expect(component.fuelEntries()[0].consumptionPer100Km).toBe(6.5);
+    expect(component.selectedTabIndex()).toBe(1);
+  });
+
+  it('reloads fuel entries after adding a fuel entry', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    const addFuelButton = element.querySelector('button[mat-stroked-button]') as HTMLButtonElement;
+
+    addFuelButton?.click();
+
+    expect(dialog.open).toHaveBeenCalledOnce();
+    expect(fuelApi.history).toHaveBeenCalledTimes(2);
+  });
+
+  it('reloads expenses after adding an expense', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    const addExpenseButton = element.querySelector('button[mat-flat-button]') as HTMLButtonElement;
+
+    addExpenseButton?.click();
+
+    expect(dialog.open).toHaveBeenCalledOnce();
+    expect(expenseApi.list1).toHaveBeenCalledTimes(2);
   });
 });

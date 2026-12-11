@@ -46,7 +46,7 @@ export class AddExpenseDialogComponent {
     (category) => category !== CreateExpenseRequestCategoryEnum.Fuel
   );
   protected readonly maintenanceCategory = CreateExpenseRequestCategoryEnum.Maintenance;
-  protected readonly form = this.formBuilder.nonNullable.group({
+  readonly form = this.formBuilder.nonNullable.group({
     category: [CreateExpenseRequestCategoryEnum.Other, Validators.required],
     title: ['', [Validators.required, Validators.maxLength(150)]],
     expenseDate: [new Date().toISOString().slice(0, 10), Validators.required],

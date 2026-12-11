@@ -27,7 +27,11 @@
       <a mat-flat-button routerLink="/garage">{{ 'expenses.goToGarage' | transloco }}</a>
     </div>
   } @else {
-    <mat-tab-group class="mt-6">
+    <mat-tab-group
+      class="mt-6"
+      [selectedIndex]="selectedTabIndex()"
+      (selectedIndexChange)="selectedTabIndex.set($event)"
+    >
       <mat-tab [label]="'expenses.expensesTab' | transloco">
         @if (loading()) {
           <p class="table-message" aria-live="polite">{{ 'expenses.loading' | transloco }}</p>

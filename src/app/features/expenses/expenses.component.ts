@@ -2,7 +2,7 @@ import { DecimalPipe, DatePipe } from '@angular/common';
 import { Component, effect, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatChipsModule } from '@angular/material/chips';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
@@ -31,7 +31,6 @@ const PAGE_SIZE = 10;
     DecimalPipe,
     MatButtonModule,
     MatChipsModule,
-    MatDialogModule,
     MatIconModule,
     MatPaginatorModule,
     MatTableModule,
@@ -49,11 +48,12 @@ export class ExpensesComponent {
   private readonly dialog = inject(MatDialog);
 
   protected readonly expenses = signal<ExpenseResponse[]>([]);
-  protected readonly fuelEntries = signal<FuelHistoryItem[]>([]);
+  readonly fuelEntries = signal<FuelHistoryItem[]>([]);
   protected readonly loading = signal(false);
   protected readonly pageIndex = signal(0);
   protected readonly pageSize = signal(PAGE_SIZE);
   protected readonly totalExpenses = signal(0);
+  readonly selectedTabIndex = signal(0);
   protected readonly expenseColumns = ['date', 'category', 'title', 'odometer', 'amount'];
   protected readonly fuelColumns = [
     'date',
