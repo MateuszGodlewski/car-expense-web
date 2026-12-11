@@ -1,0 +1,94 @@
+.dashboard-page {
+  display: grid;
+  gap: 1.5rem;
+  padding: 2rem;
+}
+
+.kpi-grid,
+.chart-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.kpi-grid mat-card-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding-top: 1rem;
+}
+
+.kpi-grid strong {
+  font-size: 1.75rem;
+}
+
+.kpi-grid small {
+  flex-basis: 100%;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.chart-grid {
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+}
+
+.chart-container {
+  height: 18rem;
+  padding-top: 1rem;
+}
+
+.empty-state,
+.table-message {
+  text-align: center;
+}
+
+.empty-state mat-card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3rem 1rem;
+}
+
+.empty-state mat-icon {
+  width: 3rem;
+  height: 3rem;
+  font-size: 3rem;
+  color: var(--mat-sys-primary);
+}
+
+.reminders-card ul {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 0;
+  list-style: none;
+}
+
+.reminders-card li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.status-badge {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.status-badge.overdue {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+@media (max-width: 640px) {
+  .dashboard-page {
+    padding: 1rem;
+  }
+
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+}

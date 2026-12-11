@@ -10,6 +10,33 @@
     "cancel": "Cancel",
     "close": "Close"
   },
+  "dashboard": {
+    "addFirstVehicle": "Add your first vehicle",
+    "averageConsumption": "Average fuel consumption",
+    "categories": {
+      "FUEL": "Fuel",
+      "MAINTENANCE": "Maintenance",
+      "INSURANCE": "Insurance",
+      "TAX": "Tax",
+      "INSPECTION": "Inspection",
+      "OTHER": "Other"
+    },
+    "categoryBreakdown": "Cost breakdown",
+    "costPer100Km": "Cost per 100 km",
+    "description": "Your vehicle's total cost of ownership at a glance.",
+    "distanceUnavailable": "Distance is not provided by the analytics API.",
+    "emptyDescription": "Add a vehicle to start tracking costs and analytics.",
+    "emptyTitle": "Welcome to CarExpense",
+    "loading": "Loading analytics...",
+    "monthlyBreakdown": "Monthly expenses",
+    "monthlyExpenses": "Monthly expenses",
+    "noReminders": "No upcoming reminders.",
+    "title": "Dashboard",
+    "totalCost": "Total cost of ownership",
+    "trackedDistance": "Total tracked distance",
+    "upcomingReminders": "Upcoming reminders",
+    "viewAllReminders": "View all reminders"
+  },
   "expenses": {
     "addExpense": "Add Expense",
     "addFuelEntry": "Add Fuel Entry",
@@ -91,6 +118,42 @@
   },
   "placeholder": {
     "description": "This section is coming soon."
+  },
+  "reminders": {
+    "addReminder": "Add Reminder",
+    "completeError": "Could not mark the reminder complete.",
+    "delete": "Delete",
+    "deleteError": "Could not delete the reminder.",
+    "deleted": "Reminder deleted.",
+    "description": "Manage maintenance and vehicle deadlines.",
+    "dueDate": "Due date",
+    "dueOdometer": "Due odometer",
+    "dueRequirement": "Provide a due date or due odometer.",
+    "emptyDescription": "Add a reminder to stay on top of vehicle deadlines.",
+    "emptyTitle": "No reminders yet",
+    "goToGarage": "Go to Garage",
+    "loading": "Loading reminders...",
+    "markComplete": "Mark Complete",
+    "markedComplete": "Reminder marked complete.",
+    "noVehicleDescription": "Select or add a vehicle in Garage to manage reminders.",
+    "noVehicleTitle": "No active vehicle",
+    "notes": "Notes",
+    "reminderAdded": "Reminder added successfully.",
+    "reminderAddError": "Could not add the reminder.",
+    "saveReminder": "Save Reminder",
+    "statuses": {
+      "UPCOMING": "Upcoming",
+      "OVERDUE": "Overdue",
+      "COMPLETED": "Completed"
+    },
+    "title": "Reminders",
+    "type": "Type",
+    "types": {
+      "INSURANCE": "Insurance",
+      "INSPECTION": "Inspection",
+      "SERVICE": "Service",
+      "OTHER": "Other"
+    }
   },
   "shell": {
     "toggleNavigation": "Toggle navigation",

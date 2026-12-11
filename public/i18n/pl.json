@@ -10,6 +10,33 @@
     "cancel": "Anuluj",
     "close": "Zamknij"
   },
+  "dashboard": {
+    "addFirstVehicle": "Dodaj pierwszy pojazd",
+    "averageConsumption": "Średnie zużycie paliwa",
+    "categories": {
+      "FUEL": "Paliwo",
+      "MAINTENANCE": "Serwis",
+      "INSURANCE": "Ubezpieczenie",
+      "TAX": "Podatek",
+      "INSPECTION": "Przegląd",
+      "OTHER": "Inne"
+    },
+    "categoryBreakdown": "Struktura kosztów",
+    "costPer100Km": "Koszt na 100 km",
+    "description": "Całkowity koszt użytkowania pojazdu w skrócie.",
+    "distanceUnavailable": "Dystans nie jest dostępny w API analitycznym.",
+    "emptyDescription": "Dodaj pojazd, aby rozpocząć śledzenie kosztów i analityki.",
+    "emptyTitle": "Witaj w CarExpense",
+    "loading": "Ładowanie analityki...",
+    "monthlyBreakdown": "Wydatki miesięczne",
+    "monthlyExpenses": "Wydatki miesięczne",
+    "noReminders": "Brak nadchodzących przypomnień.",
+    "title": "Pulpit",
+    "totalCost": "Całkowity koszt użytkowania",
+    "trackedDistance": "Całkowity przebieg",
+    "upcomingReminders": "Nadchodzące przypomnienia",
+    "viewAllReminders": "Zobacz wszystkie przypomnienia"
+  },
   "expenses": {
     "addExpense": "Dodaj wydatek",
     "addFuelEntry": "Dodaj tankowanie",
@@ -91,6 +118,42 @@
   },
   "placeholder": {
     "description": "Ta sekcja będzie dostępna wkrótce."
+  },
+  "reminders": {
+    "addReminder": "Dodaj przypomnienie",
+    "completeError": "Nie udało się oznaczyć przypomnienia jako zakończone.",
+    "delete": "Usuń",
+    "deleteError": "Nie udało się usunąć przypomnienia.",
+    "deleted": "Przypomnienie usunięto.",
+    "description": "Zarządzaj serwisami i terminami pojazdu.",
+    "dueDate": "Termin",
+    "dueOdometer": "Przebieg przypomnienia",
+    "dueRequirement": "Podaj termin lub przebieg.",
+    "emptyDescription": "Dodaj przypomnienie, aby nie przegapić terminów pojazdu.",
+    "emptyTitle": "Brak przypomnień",
+    "goToGarage": "Przejdź do garażu",
+    "loading": "Ładowanie przypomnień...",
+    "markComplete": "Oznacz jako zakończone",
+    "markedComplete": "Przypomnienie oznaczono jako zakończone.",
+    "noVehicleDescription": "Wybierz lub dodaj pojazd w garażu, aby zarządzać przypomnieniami.",
+    "noVehicleTitle": "Brak aktywnego pojazdu",
+    "notes": "Notatki",
+    "reminderAdded": "Przypomnienie dodano pomyślnie.",
+    "reminderAddError": "Nie udało się dodać przypomnienia.",
+    "saveReminder": "Zapisz przypomnienie",
+    "statuses": {
+      "UPCOMING": "Nadchodzące",
+      "OVERDUE": "Po terminie",
+      "COMPLETED": "Zakończone"
+    },
+    "title": "Przypomnienia",
+    "type": "Typ",
+    "types": {
+      "INSURANCE": "Ubezpieczenie",
+      "INSPECTION": "Przegląd",
+      "SERVICE": "Serwis",
+      "OTHER": "Inne"
+    }
   },
   "shell": {
     "toggleNavigation": "Przełącz nawigację",

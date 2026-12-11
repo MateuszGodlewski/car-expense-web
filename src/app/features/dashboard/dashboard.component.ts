@@ -1,0 +1,179 @@
+import { DecimalPipe } from '@angular/common';
+import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import {
+  ArcElement,
+  BarController,
+  BarElement,
+  CategoryScale,
+  Chart,
+  DoughnutController,
+  Legend,
+  LinearScale,
+  Tooltip
+} from 'chart.js';
+import { forkJoin } from 'rxjs';
+
+import {
+  AnalyticsControllerService,
+  CategoryCost,
+  MonthlyCost,
+  ReminderControllerService,
+  ReminderResponse,
+  Summary
+} from '../../core/api';
+import { VehicleContextService } from '../../core/state/vehicle-context.service';
+
+Chart.register(
+  ArcElement,
+  BarController,
+  BarElement,
+  CategoryScale,
+  DoughnutController,
+  Legend,
+  LinearScale,
+  Tooltip
+);
+
+@Component({
+  selector: 'app-dashboard',
+  imports: [
+    DecimalPipe,
+    MatButtonModule,
+    MatCardModule,
+    MatIconModule,
+    RouterLink,
+    TranslocoPipe
+  ],
+  templateUrl: './dashboard.component.html',
+  styleUrl: './dashboard.component.scss'
+})
+export class DashboardComponent {
+  private readonly analyticsApi = inject(AnalyticsControllerService);
+  private readonly reminderApi = inject(ReminderControllerService);
+  private readonly transloco = inject(TranslocoService);
+  protected readonly vehicleContext = inject(VehicleContextService);
+
+  private readonly categoryCanvas = viewChild<ElementRef<HTMLCanvasElement>>('categoryChart');
+  private readonly monthlyCanvas = viewChild<ElementRef<HTMLCanvasElement>>('monthlyChart');
+  private categoryChart?: Chart;
+  private monthlyChart?: Chart;
+
+  readonly summary = signal<Summary | null>(null);
+  readonly monthlyCosts = signal<MonthlyCost[]>([]);
+  readonly reminders = signal<ReminderResponse[]>([]);
+  readonly loading = signal(false);
+  readonly hasVehicle = computed(() => this.vehicleContext.selectedVehicle() !== null);
+  readonly upcomingReminders = computed(() =>
+    this.reminders().filter((reminder) => reminder.status !== 'COMPLETED').slice(0, 5)
+  );
+
+  constructor() {
+    effect(() => {
+      const vehicleId = this.vehicleContext.selectedVehicleId();
+      if (vehicleId) {
+        this.loadDashboard(vehicleId);
+      } else {
+        this.clearDashboard();
+      }
+    });
+
+    effect(() => {
+      const summary = this.summary();
+      const monthlyCosts = this.monthlyCosts();
+      const categoryCanvas = this.categoryCanvas();
+      const monthlyCanvas = this.monthlyCanvas();
+
+      if (categoryCanvas && summary) {
+        this.renderCategoryChart(categoryCanvas.nativeElement, summary.categories ?? []);
+      }
+      if (monthlyCanvas && monthlyCosts.length > 0) {
+        this.renderMonthlyChart(monthlyCanvas.nativeElement, monthlyCosts);
+      }
+    });
+  }
+
+  private loadDashboard(vehicleId: string): void {
+    this.loading.set(true);
+
+    forkJoin({
+      summary: this.analyticsApi.summary(vehicleId),
+      monthlyCosts: this.analyticsApi.monthly(vehicleId),
+      reminders: this.reminderApi.list(vehicleId)
+    }).subscribe({
+      next: ({ summary, monthlyCosts, reminders }) => {
+        this.summary.set(summary);
+        this.monthlyCosts.set(monthlyCosts);
+        this.reminders.set(reminders);
+        this.loading.set(false);
+      },
+      error: (error: unknown) => {
+        console.error('Failed to load dashboard analytics.', error);
+        this.clearDashboard();
+        this.loading.set(false);
+      }
+    });
+  }
+
+  private clearDashboard(): void {
+    this.summary.set(null);
+    this.monthlyCosts.set([]);
+    this.reminders.set([]);
+    this.categoryChart?.destroy();
+    this.monthlyChart?.destroy();
+  }
+
+  private renderCategoryChart(canvas: HTMLCanvasElement, categories: CategoryCost[]): void {
+    this.categoryChart?.destroy();
+    this.categoryChart = new Chart(canvas, {
+      type: 'doughnut',
+      data: {
+        labels: categories.map((category) =>
+          this.transloco.translate(`dashboard.categories.${category.category ?? 'OTHER'}`)
+        ),
+        datasets: [
+          {
+            data: categories.map((category) => category.amount ?? 0),
+            backgroundColor: ['#2563eb', '#7c3aed', '#0891b2', '#f59e0b', '#10b981', '#64748b']
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom' }
+        }
+      }
+    });
+  }
+
+  private renderMonthlyChart(canvas: HTMLCanvasElement, monthlyCosts: MonthlyCost[]): void {
+    this.monthlyChart?.destroy();
+    this.monthlyChart = new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels: monthlyCosts.map((item) => item.month ?? ''),
+        datasets: [
+          {
+            label: this.transloco.translate('dashboard.monthlyExpenses'),
+            data: monthlyCosts.map((item) => item.amount ?? 0),
+            backgroundColor: '#2563eb',
+            borderRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+  }
+}
