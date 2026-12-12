@@ -53,6 +53,7 @@ export class ShellComponent {
     { initialValue: false }
   );
   protected readonly sidenavOpened = signal(false);
+  protected readonly navigationExpanded = signal(true);
   protected readonly addVehicleOption = ADD_VEHICLE_OPTION;
   protected readonly activeLanguage = toSignal(this.transloco.langChanges$, {
     initialValue: this.transloco.getActiveLang()
@@ -72,7 +73,18 @@ export class ShellComponent {
   }
 
   protected toggleSidenav(): void {
-    this.sidenavOpened.update((opened) => !opened);
+    if (this.isHandset()) {
+      this.sidenavOpened.update((opened) => !opened);
+      return;
+    }
+
+    this.navigationExpanded.update((expanded) => !expanded);
+  }
+
+  protected closeSidenavOnMobile(): void {
+    if (this.isHandset()) {
+      this.sidenavOpened.set(false);
+    }
   }
 
   protected toggleLanguage(): void {

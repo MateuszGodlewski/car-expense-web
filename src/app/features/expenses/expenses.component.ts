@@ -5,22 +5,31 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { MatTabsModule } from '@angular/material/tabs';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { finalize } from 'rxjs';
 
 import {
   ExpenseControllerService,
+  ExpenseCrudControllerService,
   ExpenseResponse,
-  FuelControllerService,
+  FuelService,
+  FuelEntryControllerService,
   FuelHistoryItem,
-  PageExpenseResponse
+  PageExpenseResponse,
 } from '../../core/api';
 import { VehicleContextService } from '../../core/state/vehicle-context.service';
+import { ConfirmDeleteDialogComponent } from '../../shared/confirm-delete-dialog.component';
 import { AddExpenseDialogComponent } from './add-expense-dialog.component';
 import { AddFuelDialogComponent } from './add-fuel-dialog.component';
+import {
+  ExpenseDetailDialogComponent,
+  ExpenseDetailDialogData,
+} from './expense-detail-dialog.component';
 
 const PAGE_SIZE = 10;
 
@@ -35,17 +44,22 @@ const PAGE_SIZE = 10;
     MatPaginatorModule,
     MatTableModule,
     MatTabsModule,
+    MatTooltipModule,
     RouterLink,
-    TranslocoPipe
+    TranslocoPipe,
   ],
   templateUrl: './expenses.component.html',
-  styleUrl: './expenses.component.scss'
+  styleUrl: './expenses.component.scss',
 })
 export class ExpensesComponent {
   protected readonly vehicleContext = inject(VehicleContextService);
   private readonly expenseApi = inject(ExpenseControllerService);
-  private readonly fuelApi = inject(FuelControllerService);
+  private readonly expenseCrudApi = inject(ExpenseCrudControllerService);
+  private readonly fuelApi = inject(FuelService);
+  private readonly fuelEntryApi = inject(FuelEntryControllerService);
   private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly transloco = inject(TranslocoService);
 
   protected readonly expenses = signal<ExpenseResponse[]>([]);
   readonly fuelEntries = signal<FuelHistoryItem[]>([]);
@@ -54,7 +68,14 @@ export class ExpensesComponent {
   protected readonly pageSize = signal(PAGE_SIZE);
   protected readonly totalExpenses = signal(0);
   readonly selectedTabIndex = signal(0);
-  protected readonly expenseColumns = ['date', 'category', 'title', 'odometer', 'amount'];
+  protected readonly expenseColumns = [
+    'date',
+    'category',
+    'title',
+    'odometer',
+    'amount',
+    'actions',
+  ];
   protected readonly fuelColumns = [
     'date',
     'station',
@@ -63,7 +84,8 @@ export class ExpensesComponent {
     'pricePerLiter',
     'fullTank',
     'consumption',
-    'amount'
+    'amount',
+    'actions',
   ];
 
   constructor() {
@@ -79,7 +101,7 @@ export class ExpensesComponent {
     });
   }
 
-  protected openFuelDialog(): void {
+  protected openFuelDialog(entry?: FuelHistoryItem, notes?: string): void {
     const selectedVehicle = this.vehicleContext.selectedVehicle();
     if (!selectedVehicle?.id) {
       return;
@@ -91,8 +113,10 @@ export class ExpensesComponent {
         maxWidth: '95vw',
         data: {
           vehicleId: selectedVehicle.id,
-          initialOdometerKm: selectedVehicle.initialOdometerKm
-        }
+          initialOdometerKm: selectedVehicle.initialOdometerKm,
+          entry,
+          notes,
+        },
       })
       .afterClosed()
       .subscribe((saved: boolean) => {
@@ -102,7 +126,7 @@ export class ExpensesComponent {
       });
   }
 
-  protected openExpenseDialog(): void {
+  protected openExpenseDialog(expense?: ExpenseResponse): void {
     const vehicleId = this.vehicleContext.selectedVehicleId();
     if (!vehicleId) {
       return;
@@ -112,7 +136,7 @@ export class ExpensesComponent {
       .open(AddExpenseDialogComponent, {
         width: '560px',
         maxWidth: '95vw',
-        data: { vehicleId }
+        data: { vehicleId, expense },
       })
       .afterClosed()
       .subscribe((saved: boolean) => {
@@ -135,6 +159,137 @@ export class ExpensesComponent {
     }
   }
 
+  protected openExpenseDetails(expense: ExpenseResponse, event?: Event): void {
+    event?.stopPropagation();
+
+    const data: ExpenseDetailDialogData = {
+      type: 'expense',
+      entry: expense,
+      currency: this.vehicleContext.selectedVehicle()?.currency ?? 'PLN',
+      fuelEntry:
+        expense.category === 'FUEL' && expense.id
+          ? this.fuelEntries().find((entry) => entry.expenseId === expense.id)
+          : undefined,
+    };
+    this.openDetailsDialog(data);
+  }
+
+  protected openEditExpense(expense: ExpenseResponse, event?: Event): void {
+    event?.stopPropagation();
+    this.openExpenseDialog(expense);
+  }
+
+  openEditFuel(entry: FuelHistoryItem, event?: Event): void {
+    event?.stopPropagation();
+    this.openFuelDialog(
+      entry,
+      this.expenses().find((expense) => expense.id === entry.expenseId)?.notes,
+    );
+  }
+
+  protected confirmDeleteExpense(expense: ExpenseResponse, event?: Event): void {
+    event?.stopPropagation();
+    const expenseId = expense.id;
+    if (!expenseId) {
+      return;
+    }
+
+    this.dialog
+      .open(ConfirmDeleteDialogComponent, {
+        width: '420px',
+        maxWidth: '95vw',
+        data: {
+          itemName: expense.title || this.transloco.translate('expenses.titleColumn'),
+        },
+      })
+      .afterClosed()
+      .subscribe((confirmed: boolean) => {
+        if (confirmed) {
+          this.expenseCrudApi.delete3(expenseId).subscribe({
+            next: () => {
+              this.showMessage('expenses.expenseDeleted');
+              this.reload();
+            },
+            error: (error: unknown) => {
+              console.error('Failed to delete expense.', error);
+              this.showMessage('expenses.expenseDeleteError');
+            },
+          });
+        }
+      });
+  }
+
+  confirmDeleteFuel(entry: FuelHistoryItem, event?: Event): void {
+    event?.stopPropagation();
+    const expenseId = entry.expenseId;
+    if (!expenseId) {
+      return;
+    }
+
+    this.dialog
+      .open(ConfirmDeleteDialogComponent, {
+        width: '420px',
+        maxWidth: '95vw',
+        data: {
+          itemName: entry.stationName || this.transloco.translate('expenses.fuelEntryTitle'),
+        },
+      })
+      .afterClosed()
+      .subscribe((confirmed: boolean) => {
+        if (confirmed) {
+          this.fuelEntryApi.delete2(expenseId).subscribe({
+            next: () => {
+              this.showMessage('expenses.fuelDeleted');
+              this.reload();
+            },
+            error: (error: unknown) => {
+              console.error('Failed to delete fuel entry.', error);
+              this.showMessage('expenses.fuelDeleteError');
+            },
+          });
+        }
+      });
+  }
+
+  private openDetailsDialog(data: ExpenseDetailDialogData): void {
+    this.dialog
+      .open(ExpenseDetailDialogComponent, {
+        width: '560px',
+        maxWidth: '95vw',
+        data,
+      })
+      .afterClosed()
+      .subscribe((action: 'edit' | void) => {
+        if (action !== 'edit') {
+          return;
+        }
+
+        if (data.type === 'fuel') {
+          this.openFuelDialog(data.entry, data.notes);
+        } else if (data.entry.category === 'FUEL' && data.fuelEntry) {
+          this.openFuelDialog(data.fuelEntry, data.entry.notes);
+        } else {
+          this.openExpenseDialog(data.entry);
+        }
+      });
+  }
+
+  protected openFuelDetails(entry: FuelHistoryItem, event?: Event): void {
+    event?.stopPropagation();
+
+    const data: ExpenseDetailDialogData = {
+      type: 'fuel',
+      entry,
+      currency: this.vehicleContext.selectedVehicle()?.currency ?? 'PLN',
+      notes: this.expenses().find((expense) => expense.id === entry.expenseId)?.notes,
+    };
+    this.dialog.open(ExpenseDetailDialogComponent, {
+      width: '560px',
+      maxWidth: '95vw',
+      data,
+    });
+  }
+
   private loadData(vehicleId: string): void {
     this.loading.set(true);
     this.expenseApi
@@ -149,7 +304,7 @@ export class ExpensesComponent {
           console.error('Failed to load expenses.', error);
           this.expenses.set([]);
           this.totalExpenses.set(0);
-        }
+        },
       });
 
     this.fuelApi.history(vehicleId).subscribe({
@@ -157,7 +312,13 @@ export class ExpensesComponent {
       error: (error: unknown) => {
         console.error('Failed to load fuel entries.', error);
         this.fuelEntries.set([]);
-      }
+      },
+    });
+  }
+
+  private showMessage(key: string): void {
+    this.snackBar.open(this.transloco.translate(key), this.transloco.translate('common.close'), {
+      duration: 4000,
     });
   }
 }

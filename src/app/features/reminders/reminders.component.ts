@@ -3,7 +3,7 @@ import { Component, effect, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
@@ -12,10 +12,11 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   ReminderControllerService,
   ReminderResponse,
-  ReminderResponseStatusEnum
+  ReminderResponseStatusEnum,
 } from '../../core/api';
 import { VehicleContextService } from '../../core/state/vehicle-context.service';
 import { AddReminderDialogComponent } from './add-reminder-dialog.component';
+import { ConfirmDeleteDialogComponent } from '../../shared/confirm-delete-dialog.component';
 
 @Component({
   selector: 'app-reminders',
@@ -24,14 +25,13 @@ import { AddReminderDialogComponent } from './add-reminder-dialog.component';
     MatButtonModule,
     MatCardModule,
     MatChipsModule,
-    MatDialogModule,
     MatIconModule,
     MatSnackBarModule,
     RouterLink,
-    TranslocoPipe
+    TranslocoPipe,
   ],
   templateUrl: './reminders.component.html',
-  styleUrl: './reminders.component.scss'
+  styleUrl: './reminders.component.scss',
 })
 export class RemindersComponent {
   private readonly reminderApi = inject(ReminderControllerService);
@@ -64,7 +64,7 @@ export class RemindersComponent {
       .open(AddReminderDialogComponent, {
         width: '560px',
         maxWidth: '95vw',
-        data: { vehicleId }
+        data: { vehicleId },
       })
       .afterClosed()
       .subscribe((saved: boolean) => {
@@ -87,7 +87,7 @@ export class RemindersComponent {
       error: (error: unknown) => {
         console.error('Failed to complete reminder.', error);
         this.showMessage('reminders.completeError');
-      }
+      },
     });
   }
 
@@ -96,16 +96,48 @@ export class RemindersComponent {
       return;
     }
 
-    this.reminderApi._delete(reminder.id).subscribe({
-      next: () => {
-        this.showMessage('reminders.deleted');
-        this.reload();
-      },
-      error: (error: unknown) => {
-        console.error('Failed to delete reminder.', error);
-        this.showMessage('reminders.deleteError');
-      }
-    });
+    const reminderId = reminder.id;
+    this.dialog
+      .open(ConfirmDeleteDialogComponent, {
+        width: '420px',
+        maxWidth: '95vw',
+        data: { itemName: reminder.title ?? this.transloco.translate('reminders.title') },
+      })
+      .afterClosed()
+      .subscribe((confirmed: boolean) => {
+        if (confirmed) {
+          this.reminderApi.delete1(reminderId).subscribe({
+            next: () => {
+              this.showMessage('reminders.deleted');
+              this.reload();
+            },
+            error: (error: unknown) => {
+              console.error('Failed to delete reminder.', error);
+              this.showMessage('reminders.deleteError');
+            },
+          });
+        }
+      });
+  }
+
+  editReminder(reminder: ReminderResponse): void {
+    const vehicleId = this.vehicleContext.selectedVehicleId();
+    if (!vehicleId || !reminder.id) {
+      return;
+    }
+
+    this.dialog
+      .open(AddReminderDialogComponent, {
+        width: '560px',
+        maxWidth: '95vw',
+        data: { vehicleId, reminder },
+      })
+      .afterClosed()
+      .subscribe((saved: boolean) => {
+        if (saved) {
+          this.loadReminders(vehicleId);
+        }
+      });
   }
 
   statusClass(reminder: ReminderResponse): string {
@@ -129,7 +161,7 @@ export class RemindersComponent {
         console.error('Failed to load reminders.', error);
         this.reminders.set([]);
         this.loading.set(false);
-      }
+      },
     });
   }
 
@@ -142,7 +174,7 @@ export class RemindersComponent {
 
   private showMessage(key: string): void {
     this.snackBar.open(this.transloco.translate(key), this.transloco.translate('common.close'), {
-      duration: 4000
+      duration: 4000,
     });
   }
 }

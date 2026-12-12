@@ -38,16 +38,18 @@
             }
 
             <dl>
-              <div>
-                <dt>{{ 'garage.licensePlate' | transloco }}</dt>
-                <dd>{{ vehicle.licensePlate || ('garage.notSet' | transloco) }}</dd>
-              </div>
+              @if (vehicle.licensePlate?.trim()) {
+                <div>
+                  <dt>{{ 'garage.licensePlate' | transloco }}</dt>
+                  <dd>{{ vehicle.licensePlate }}</dd>
+                </div>
+              }
               <div>
                 <dt>{{ 'garage.fuelType' | transloco }}</dt>
                 <dd>
                   <mat-chip-set>
                     <mat-chip>
-                      {{ ('garage.fuelTypes.' + (vehicle.fuelType ?? '')) | transloco }}
+                      {{ 'garage.fuelTypes.' + (vehicle.fuelType ?? '') | transloco }}
                     </mat-chip>
                   </mat-chip-set>
                 </dd>
@@ -59,14 +61,44 @@
             </dl>
           </mat-card-content>
 
-          <mat-card-actions align="end">
+          <mat-card-actions align="end" class="vehicle-card-actions">
             <button
               mat-button
               type="button"
               [disabled]="isSelected(vehicle)"
               (click)="selectVehicle(vehicle)"
             >
-              {{ isSelected(vehicle) ? ('garage.active' | transloco) : ('garage.select' | transloco) }}
+              {{
+                isSelected(vehicle) ? ('garage.active' | transloco) : ('garage.select' | transloco)
+              }}
+            </button>
+            <button
+              mat-stroked-button
+              type="button"
+              class="edit-vehicle-action"
+              [attr.aria-label]="
+                'garage.editVehicleFor' | transloco: { vehicleName: vehicleName(vehicle) }
+              "
+              (click)="openEditVehicleDialog(vehicle)"
+            >
+              <mat-icon>edit</mat-icon>
+              {{ 'garage.editVehicle' | transloco }}
+            </button>
+            <button
+              mat-stroked-button
+              type="button"
+              class="delete-vehicle-action"
+              [attr.aria-label]="
+                'garage.deleteVehicleFor' | transloco: { vehicleName: vehicleName(vehicle) }
+              "
+              [matTooltip]="
+                'garage.deleteVehicleFor' | transloco: { vehicleName: vehicleName(vehicle) }
+              "
+              [disabled]="deletingVehicleId() !== null"
+              (click)="confirmDeleteVehicle(vehicle)"
+            >
+              <mat-icon>delete</mat-icon>
+              {{ 'garage.deleteVehicle' | transloco }}
             </button>
           </mat-card-actions>
         </mat-card>

@@ -9,13 +9,22 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { finalize } from 'rxjs';
+import { Observable, finalize } from 'rxjs';
 
-import { CreateFuelRequest, FuelControllerService } from '../../core/api';
+import {
+  CreateFuelRequest,
+  FuelService,
+  FuelEntryControllerService,
+  FuelHistoryItem,
+  UpdateFuelEntryRequest,
+} from '../../core/api';
+import { VehicleContextService } from '../../core/state/vehicle-context.service';
 
 export interface AddFuelDialogData {
   vehicleId: string;
   initialOdometerKm?: number;
+  entry?: FuelHistoryItem;
+  notes?: string;
 }
 
 @Component({
@@ -29,33 +38,42 @@ export interface AddFuelDialogData {
     MatInputModule,
     MatSnackBarModule,
     ReactiveFormsModule,
-    TranslocoPipe
+    TranslocoPipe,
   ],
-  templateUrl: './add-fuel-dialog.component.html'
+  templateUrl: './add-fuel-dialog.component.html',
 })
 export class AddFuelDialogComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly dialogRef = inject(MatDialogRef<AddFuelDialogComponent>);
   private readonly data = inject<AddFuelDialogData>(MAT_DIALOG_DATA);
-  private readonly fuelApi = inject(FuelControllerService);
+  private readonly fuelApi = inject(FuelService);
+  private readonly fuelEntryApi = inject(FuelEntryControllerService);
+  protected readonly vehicleContext = inject(VehicleContextService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly transloco = inject(TranslocoService);
 
   protected readonly submitting = signal(false);
+  protected readonly isEditing = !!this.data.entry;
   readonly form = this.formBuilder.nonNullable.group({
-    date: [new Date().toISOString().slice(0, 10), Validators.required],
-    odometerKm: [
-      this.data.initialOdometerKm ?? 0,
-      [Validators.required, Validators.min(0)]
+    date: [
+      this.data.entry?.date?.slice(0, 10) ?? new Date().toISOString().slice(0, 10),
+      Validators.required,
     ],
-    liters: [null as number | null, [Validators.required, Validators.min(0.01)]],
-    pricePerLiter: [null as number | null, [Validators.required, Validators.min(0.01)]],
-    fullTank: [true, Validators.required],
-    stationName: [''],
-    notes: ['']
+    odometerKm: [
+      this.data.entry?.odometerKm ?? this.data.initialOdometerKm ?? 0,
+      [Validators.required, Validators.min(0)],
+    ],
+    liters: [this.data.entry?.liters ?? null, [Validators.required, Validators.min(0.01)]],
+    pricePerLiter: [
+      this.data.entry?.pricePerLiter ?? null,
+      [Validators.required, Validators.min(0.01)],
+    ],
+    fullTank: [this.data.entry?.fullTank ?? true],
+    stationName: [this.data.entry?.stationName ?? ''],
+    notes: [this.data.notes ?? ''],
   });
   private readonly formValues = toSignal(this.form.valueChanges, {
-    initialValue: this.form.getRawValue()
+    initialValue: this.form.getRawValue(),
   });
   readonly totalCost = computed(() => {
     const values = this.formValues();
@@ -75,6 +93,15 @@ export class AddFuelDialogComponent {
       return;
     }
 
+    if (this.isEditing && !this.data.entry?.expenseId) {
+      this.snackBar.open(
+        this.transloco.translate('expenses.fuelUpdateError'),
+        this.transloco.translate('common.close'),
+        { duration: 6000 },
+      );
+      return;
+    }
+
     const request: CreateFuelRequest = {
       date: values.date,
       amount: values.liters * values.pricePerLiter,
@@ -84,30 +111,43 @@ export class AddFuelDialogComponent {
       liters: values.liters,
       pricePerLiter: values.pricePerLiter,
       fullTank: values.fullTank,
-      stationName: values.stationName || undefined
+      stationName: values.stationName || undefined,
+    };
+    const updateRequest: UpdateFuelEntryRequest = {
+      expenseDate: values.date,
+      odometerKm: values.odometerKm,
+      liters: values.liters,
+      pricePerLiter: values.pricePerLiter,
+      isFullTank: values.fullTank,
+      stationName: values.stationName || undefined,
+      notes: values.notes || undefined,
     };
 
     this.submitting.set(true);
-    this.fuelApi
-      .create1(this.data.vehicleId, request)
-      .pipe(finalize(() => this.submitting.set(false)))
-      .subscribe({
-        next: () => {
-          this.snackBar.open(
-            this.transloco.translate('expenses.fuelAdded'),
-            this.transloco.translate('common.close'),
-            { duration: 4000 }
-          );
-          this.dialogRef.close(true);
-        },
-        error: (error: unknown) => {
-          console.error('Failed to add fuel entry.', error);
-          this.snackBar.open(
-            this.transloco.translate('expenses.fuelAddError'),
-            this.transloco.translate('common.close'),
-            { duration: 6000 }
-          );
-        }
-      });
+    const operation: Observable<unknown> =
+      this.isEditing && this.data.entry?.expenseId
+        ? this.fuelEntryApi.update2(this.data.entry.expenseId, updateRequest)
+        : this.fuelApi.create1(this.data.vehicleId, request);
+
+    operation.pipe(finalize(() => this.submitting.set(false))).subscribe({
+      next: () => {
+        this.snackBar.open(
+          this.transloco.translate(this.isEditing ? 'expenses.fuelUpdated' : 'expenses.fuelAdded'),
+          this.transloco.translate('common.close'),
+          { duration: 4000 },
+        );
+        this.dialogRef.close(true);
+      },
+      error: (error: unknown) => {
+        console.error(`Failed to ${this.isEditing ? 'update' : 'add'} fuel entry.`, error);
+        this.snackBar.open(
+          this.transloco.translate(
+            this.isEditing ? 'expenses.fuelUpdateError' : 'expenses.fuelAddError',
+          ),
+          this.transloco.translate('common.close'),
+          { duration: 6000 },
+        );
+      },
+    });
   }
 }

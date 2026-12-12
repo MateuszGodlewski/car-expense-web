@@ -23,6 +23,14 @@ mat-sidenav {
   border-right: 1px solid var(--mat-sys-outline-variant);
 }
 
+mat-sidenav.nav-rail {
+  width: 4.5rem;
+}
+
+.nav-rail a[mat-list-item] {
+  justify-content: center;
+}
+
 .active-link {
   background: var(--mat-sys-secondary-container);
   color: var(--mat-sys-on-secondary-container);

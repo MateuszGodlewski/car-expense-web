@@ -1,15 +1,22 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { finalize } from 'rxjs';
 
-import { VehicleResponse } from '../../core/api';
+import { VehicleResponse, VehiclesService } from '../../core/api';
 import { VehicleContextService } from '../../core/state/vehicle-context.service';
-import { AddVehicleDialogComponent } from './add-vehicle-dialog.component';
+import { AddVehicleDialogComponent, AddVehicleDialogData } from './add-vehicle-dialog.component';
+import {
+  ConfirmDeleteVehicleDialogComponent,
+  ConfirmDeleteVehicleDialogData,
+} from './confirm-delete-vehicle-dialog.component';
 
 @Component({
   selector: 'app-garage',
@@ -19,19 +26,32 @@ import { AddVehicleDialogComponent } from './add-vehicle-dialog.component';
     MatCardModule,
     MatChipsModule,
     MatIconModule,
-    TranslocoPipe
+    MatTooltipModule,
+    TranslocoPipe,
   ],
   templateUrl: './garage.component.html',
-  styleUrl: './garage.component.scss'
+  styleUrl: './garage.component.scss',
 })
 export class GarageComponent {
   protected readonly vehicleContext = inject(VehicleContextService);
   private readonly dialog = inject(MatDialog);
+  private readonly vehiclesApi = inject(VehiclesService);
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly transloco = inject(TranslocoService);
+  protected readonly deletingVehicleId = signal<string | null>(null);
 
   protected openAddVehicleDialog(): void {
     this.dialog.open(AddVehicleDialogComponent, {
       width: '560px',
-      maxWidth: '95vw'
+      maxWidth: '95vw',
+    });
+  }
+
+  protected openEditVehicleDialog(vehicle: VehicleResponse): void {
+    this.dialog.open<AddVehicleDialogComponent, AddVehicleDialogData>(AddVehicleDialogComponent, {
+      width: '560px',
+      maxWidth: '95vw',
+      data: { vehicle },
     });
   }
 
@@ -43,5 +63,57 @@ export class GarageComponent {
 
   protected isSelected(vehicle: VehicleResponse): boolean {
     return vehicle.id === this.vehicleContext.selectedVehicleId();
+  }
+
+  protected vehicleName(vehicle: VehicleResponse): string {
+    return `${vehicle.make ?? ''} ${vehicle.model ?? ''}`.trim();
+  }
+
+  protected confirmDeleteVehicle(vehicle: VehicleResponse): void {
+    const vehicleId = vehicle.id;
+    if (!vehicleId) {
+      return;
+    }
+
+    const data: ConfirmDeleteVehicleDialogData = {
+      vehicleName: this.vehicleName(vehicle),
+    };
+    this.dialog
+      .open(ConfirmDeleteVehicleDialogComponent, {
+        width: '420px',
+        maxWidth: '95vw',
+        data,
+      })
+      .afterClosed()
+      .subscribe((confirmed: boolean) => {
+        if (confirmed) {
+          this.deleteVehicle(vehicleId);
+        }
+      });
+  }
+
+  private deleteVehicle(id: string): void {
+    this.deletingVehicleId.set(id);
+    this.vehiclesApi
+      .deleteVehicle(id)
+      .pipe(finalize(() => this.deletingVehicleId.set(null)))
+      .subscribe({
+        next: () => {
+          this.vehicleContext.loadVehicles();
+          this.snackBar.open(
+            this.transloco.translate('garage.vehicleDeleted'),
+            this.transloco.translate('common.close'),
+            { duration: 4000 },
+          );
+        },
+        error: (error: unknown) => {
+          console.error('Failed to delete vehicle.', error);
+          this.snackBar.open(
+            this.transloco.translate('garage.vehicleDeleteError'),
+            this.transloco.translate('common.close'),
+            { duration: 6000 },
+          );
+        },
+      });
   }
 }

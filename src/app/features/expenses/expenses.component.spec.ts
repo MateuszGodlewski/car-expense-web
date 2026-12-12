@@ -1,22 +1,30 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 
 import {
   ExpenseControllerService,
-  FuelControllerService,
-  VehicleResponse
+  ExpenseCrudControllerService,
+  FuelEntryControllerService,
+  FuelService,
+  VehicleResponse,
 } from '../../core/api';
 import { VehicleContextService } from '../../core/state/vehicle-context.service';
+import { AddExpenseDialogComponent } from './add-expense-dialog.component';
+import { AddFuelDialogComponent } from './add-fuel-dialog.component';
+import { ExpenseDetailDialogComponent } from './expense-detail-dialog.component';
 import { ExpensesComponent } from './expenses.component';
 
 describe('ExpensesComponent', () => {
   let fixture: ComponentFixture<ExpensesComponent>;
   let component: ExpensesComponent;
   let expenseApi: { list1: ReturnType<typeof vi.fn> };
+  let expenseCrudApi: { delete3: ReturnType<typeof vi.fn> };
   let fuelApi: { history: ReturnType<typeof vi.fn> };
+  let fuelEntryApi: { delete2: ReturnType<typeof vi.fn> };
   let dialog: { open: ReturnType<typeof vi.fn> };
   const selectedVehicleId = signal<string | null>('vehicle-1');
   const selectedVehicle = signal<VehicleResponse | null>({
@@ -24,17 +32,28 @@ describe('ExpensesComponent', () => {
     make: 'Toyota',
     model: 'Corolla',
     currency: 'PLN',
-    initialOdometerKm: 12000
+    initialOdometerKm: 12000,
   });
 
   beforeEach(async () => {
+    selectedVehicleId.set('vehicle-1');
+    selectedVehicle.set({
+      id: 'vehicle-1',
+      make: 'Toyota',
+      model: 'Corolla',
+      currency: 'PLN',
+      initialOdometerKm: 12000,
+    });
     expenseApi = {
       list1: vi.fn(() =>
         of({
           content: [{ id: 'expense-1', title: 'Oil change', amount: 350 }],
-          totalElements: 1
-        })
-      )
+          totalElements: 1,
+        }),
+      ),
+    };
+    expenseCrudApi = {
+      delete3: vi.fn(() => of(undefined)),
     };
     fuelApi = {
       history: vi.fn(() =>
@@ -43,15 +62,18 @@ describe('ExpensesComponent', () => {
             expenseId: 'fuel-1',
             liters: 40,
             pricePerLiter: 6.25,
-            consumptionPer100Km: 6.5
-          }
-        ])
-      )
+            consumptionPer100Km: 6.5,
+          },
+        ]),
+      ),
+    };
+    fuelEntryApi = {
+      delete2: vi.fn(() => of(undefined)),
     };
     dialog = {
       open: vi.fn(() => ({
-        afterClosed: () => of(true)
-      }))
+        afterClosed: () => of(true),
+      })),
     };
 
     await TestBed.configureTestingModule({
@@ -63,6 +85,7 @@ describe('ExpensesComponent', () => {
               expenses: {
                 addExpense: 'Add Expense',
                 addFuelEntry: 'Add Fuel Entry',
+                actions: 'Actions',
                 amount: 'Amount',
                 category: 'Category',
                 consumption: 'Consumption',
@@ -76,12 +99,13 @@ describe('ExpensesComponent', () => {
                 pricePerLiter: 'Price per liter',
                 station: 'Station',
                 totalCost: 'Total cost',
-                title: 'Expenses & Fuel'
-              }
-            }
+                title: 'Expenses & Fuel',
+                viewDetails: 'View details',
+              },
+            },
           },
-          translocoConfig: { defaultLang: 'en' }
-        })
+          translocoConfig: { defaultLang: 'en' },
+        }),
       ],
       providers: [
         {
@@ -90,22 +114,31 @@ describe('ExpensesComponent', () => {
             selectedVehicleId,
             selectedVehicle,
             vehicles: signal([]),
-            loading: signal(false)
-          }
+            loading: signal(false),
+          },
         },
         {
           provide: ExpenseControllerService,
-          useValue: expenseApi
+          useValue: expenseApi,
         },
         {
-          provide: FuelControllerService,
-          useValue: fuelApi
+          provide: FuelService,
+          useValue: fuelApi,
+        },
+        {
+          provide: ExpenseCrudControllerService,
+          useValue: expenseCrudApi,
+        },
+        {
+          provide: FuelEntryControllerService,
+          useValue: fuelEntryApi,
         },
         {
           provide: MatDialog,
-          useValue: dialog
-        }
-      ]
+          useValue: dialog,
+        },
+        { provide: MatSnackBar, useValue: { open: vi.fn() } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ExpensesComponent);
@@ -151,5 +184,76 @@ describe('ExpensesComponent', () => {
 
     expect(dialog.open).toHaveBeenCalledOnce();
     expect(expenseApi.list1).toHaveBeenCalledTimes(2);
+  });
+
+  it('opens expense details when a row is clicked', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    const expenseRow = element.querySelector<HTMLTableRowElement>('tr.mat-mdc-row');
+    expenseRow?.click();
+
+    expect(dialog.open).toHaveBeenCalledWith(
+      ExpenseDetailDialogComponent,
+      expect.objectContaining({
+        data: expect.objectContaining({
+          type: 'expense',
+          entry: expect.objectContaining({ id: 'expense-1', title: 'Oil change' }),
+          currency: 'PLN',
+        }),
+      }),
+    );
+  });
+
+  it('edits an expense from its row without opening the details dialog', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    const editButton = [
+      ...element.querySelectorAll<HTMLButtonElement>('td.mat-column-actions button'),
+    ].find((button) => button.querySelector('mat-icon')?.textContent?.trim() === 'edit');
+    editButton?.click();
+
+    expect(dialog.open).toHaveBeenCalledWith(
+      AddExpenseDialogComponent,
+      expect.objectContaining({
+        data: expect.objectContaining({
+          vehicleId: 'vehicle-1',
+          expense: expect.objectContaining({ id: 'expense-1' }),
+        }),
+      }),
+    );
+    expect(dialog.open).toHaveBeenCalledOnce();
+  });
+
+  it('confirms expense deletion, reloads both tables, and stops row-click details', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    const deleteButton = [
+      ...element.querySelectorAll<HTMLButtonElement>('td.mat-column-actions button'),
+    ].find((button) => button.querySelector('mat-icon')?.textContent?.trim() === 'delete');
+    deleteButton?.click();
+
+    expect(expenseCrudApi.delete3).toHaveBeenCalledWith('expense-1');
+    expect(expenseApi.list1).toHaveBeenCalledTimes(2);
+    expect(fuelApi.history).toHaveBeenCalledTimes(2);
+    expect(dialog.open).toHaveBeenCalledOnce();
+    expect(dialog.open).not.toHaveBeenCalledWith(ExpenseDetailDialogComponent, expect.anything());
+  });
+
+  it('edits and deletes fuel entries with the generated fuel-entry CRUD service', () => {
+    const entry = component.fuelEntries()[0];
+    component.openEditFuel(entry);
+
+    expect(dialog.open).toHaveBeenCalledWith(
+      AddFuelDialogComponent,
+      expect.objectContaining({
+        data: expect.objectContaining({
+          vehicleId: 'vehicle-1',
+          entry: expect.objectContaining({ expenseId: 'fuel-1' }),
+        }),
+      }),
+    );
+
+    component.confirmDeleteFuel(entry);
+
+    expect(fuelEntryApi.delete2).toHaveBeenCalledWith('fuel-1');
+    expect(expenseApi.list1).toHaveBeenCalledTimes(3);
+    expect(fuelApi.history).toHaveBeenCalledTimes(3);
   });
 });

@@ -38,6 +38,16 @@
   color: var(--mat-sys-on-surface-variant);
 }
 
+.clickable-row {
+  cursor: pointer;
+  transition: background-color 120ms ease-in-out;
+}
+
+.clickable-row:hover,
+.clickable-row:focus-visible {
+  background-color: var(--mat-sys-surface-container-high);
+}
+
 .category-maintenance {
   background: var(--mat-sys-tertiary-container);
   color: var(--mat-sys-on-tertiary-container);

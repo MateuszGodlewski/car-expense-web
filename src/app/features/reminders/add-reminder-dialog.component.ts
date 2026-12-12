@@ -1,5 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -12,11 +18,16 @@ import { finalize } from 'rxjs';
 import {
   CreateReminderRequest,
   CreateReminderRequestTypeEnum,
-  ReminderControllerService
+  ReminderControllerService,
+  ReminderResponse,
+  ReminderResponseTypeEnum,
+  UpdateReminderRequest,
+  UpdateReminderRequestTypeEnum,
 } from '../../core/api';
 
 export interface AddReminderDialogData {
   vehicleId: string;
+  reminder?: ReminderResponse;
 }
 
 function dueDateOrOdometerValidator(control: AbstractControl): ValidationErrors | null {
@@ -37,9 +48,9 @@ function dueDateOrOdometerValidator(control: AbstractControl): ValidationErrors 
     MatSelectModule,
     MatSnackBarModule,
     ReactiveFormsModule,
-    TranslocoPipe
+    TranslocoPipe,
   ],
-  templateUrl: './add-reminder-dialog.component.html'
+  templateUrl: './add-reminder-dialog.component.html',
 })
 export class AddReminderDialogComponent {
   private readonly formBuilder = inject(FormBuilder);
@@ -50,16 +61,17 @@ export class AddReminderDialogComponent {
   private readonly transloco = inject(TranslocoService);
 
   readonly submitting = signal(false);
+  readonly isEditing = !!this.data.reminder?.id;
   readonly reminderTypes = Object.values(CreateReminderRequestTypeEnum);
   readonly form = this.formBuilder.nonNullable.group(
     {
-      type: [CreateReminderRequestTypeEnum.Other, Validators.required],
-      title: ['', [Validators.required, Validators.maxLength(150)]],
-      dueDate: [''],
-      dueOdometerKm: [null as number | null, Validators.min(0.01)],
-      notes: ['']
+      type: [this.toCreateType(this.data.reminder?.type), Validators.required],
+      title: [this.data.reminder?.title ?? '', [Validators.required, Validators.maxLength(150)]],
+      dueDate: [this.data.reminder?.dueDate?.slice(0, 10) ?? ''],
+      dueOdometerKm: [this.data.reminder?.dueOdometerKm ?? null, Validators.min(0.01)],
+      notes: [this.data.reminder?.notes ?? ''],
     },
-    { validators: dueDateOrOdometerValidator }
+    { validators: dueDateOrOdometerValidator },
   );
 
   submit(): void {
@@ -74,30 +86,66 @@ export class AddReminderDialogComponent {
       title: values.title,
       dueDate: values.dueDate || undefined,
       dueOdometerKm: values.dueOdometerKm ?? undefined,
-      notes: values.notes || undefined
+      notes: values.notes || undefined,
+    };
+    const updateRequest: UpdateReminderRequest = {
+      ...request,
+      type: this.toUpdateType(values.type),
     };
 
     this.submitting.set(true);
-    this.reminderApi
-      .create(this.data.vehicleId, request)
-      .pipe(finalize(() => this.submitting.set(false)))
-      .subscribe({
-        next: () => {
-          this.snackBar.open(
-            this.transloco.translate('reminders.reminderAdded'),
-            this.transloco.translate('common.close'),
-            { duration: 4000 }
-          );
-          this.dialogRef.close(true);
-        },
-        error: (error: unknown) => {
-          console.error('Failed to add reminder.', error);
-          this.snackBar.open(
-            this.transloco.translate('reminders.reminderAddError'),
-            this.transloco.translate('common.close'),
-            { duration: 6000 }
-          );
-        }
-      });
+    const operation =
+      this.isEditing && this.data.reminder?.id
+        ? this.reminderApi.update1(this.data.reminder.id, updateRequest)
+        : this.reminderApi.create(this.data.vehicleId, request);
+
+    operation.pipe(finalize(() => this.submitting.set(false))).subscribe({
+      next: () => {
+        this.snackBar.open(
+          this.transloco.translate(
+            this.isEditing ? 'reminders.reminderUpdated' : 'reminders.reminderAdded',
+          ),
+          this.transloco.translate('common.close'),
+          { duration: 4000 },
+        );
+        this.dialogRef.close(true);
+      },
+      error: (error: unknown) => {
+        console.error(`Failed to ${this.isEditing ? 'update' : 'add'} reminder.`, error);
+        this.snackBar.open(
+          this.transloco.translate(
+            this.isEditing ? 'reminders.reminderUpdateError' : 'reminders.reminderAddError',
+          ),
+          this.transloco.translate('common.close'),
+          { duration: 6000 },
+        );
+      },
+    });
+  }
+
+  private toCreateType(type: ReminderResponseTypeEnum | undefined): CreateReminderRequestTypeEnum {
+    switch (type) {
+      case ReminderResponseTypeEnum.Insurance:
+        return CreateReminderRequestTypeEnum.Insurance;
+      case ReminderResponseTypeEnum.Inspection:
+        return CreateReminderRequestTypeEnum.Inspection;
+      case ReminderResponseTypeEnum.Service:
+        return CreateReminderRequestTypeEnum.Service;
+      default:
+        return CreateReminderRequestTypeEnum.Other;
+    }
+  }
+
+  private toUpdateType(type: CreateReminderRequestTypeEnum): UpdateReminderRequestTypeEnum {
+    switch (type) {
+      case CreateReminderRequestTypeEnum.Insurance:
+        return UpdateReminderRequestTypeEnum.Insurance;
+      case CreateReminderRequestTypeEnum.Inspection:
+        return UpdateReminderRequestTypeEnum.Inspection;
+      case CreateReminderRequestTypeEnum.Service:
+        return UpdateReminderRequestTypeEnum.Service;
+      default:
+        return UpdateReminderRequestTypeEnum.Other;
+    }
   }
 }

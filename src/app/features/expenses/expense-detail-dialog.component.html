@@ -1,0 +1,160 @@
+<h2 mat-dialog-title>{{ 'expenses.entryDetails' | transloco }}</h2>
+
+<mat-dialog-content>
+  <dl class="grid gap-3">
+    <div>
+      <dt>{{ 'expenses.titleColumn' | transloco }}</dt>
+      <dd>
+        @if (data.type === 'expense') {
+          {{ data.entry.title || '—' }}
+        } @else {
+          {{ 'expenses.fuelEntryTitle' | transloco }}
+        }
+      </dd>
+    </div>
+
+    <div>
+      <dt>{{ 'expenses.category' | transloco }}</dt>
+      <dd>
+        @if (data.type === 'expense') {
+          {{ 'expenses.categories.' + (data.entry.category ?? 'OTHER') | transloco }}
+        } @else {
+          {{ 'expenses.categories.FUEL' | transloco }}
+        }
+      </dd>
+    </div>
+
+    <div>
+      <dt>{{ 'expenses.date' | transloco }}</dt>
+      <dd>
+        @if (data.type === 'expense') {
+          {{ data.entry.expenseDate | date: 'mediumDate' }}
+        } @else {
+          {{ data.entry.date | date: 'mediumDate' }}
+        }
+      </dd>
+    </div>
+
+    <div>
+      <dt>{{ 'expenses.amount' | transloco }}</dt>
+      <dd>
+        @if (data.type === 'expense') {
+          {{ data.entry.amount ?? 0 | number: '1.2-2' }}
+        } @else {
+          {{ data.entry.amount ?? 0 | number: '1.2-2' }}
+        }
+        {{ data.currency }}
+      </dd>
+    </div>
+
+    @if (data.type === 'expense') {
+      @if (data.entry.odometerKm !== undefined && data.entry.odometerKm !== null) {
+        <div>
+          <dt>{{ 'expenses.odometer' | transloco }}</dt>
+          <dd>{{ data.entry.odometerKm | number: '1.0-0' }} km</dd>
+        </div>
+      }
+      @if (data.entry.notes) {
+        <div>
+          <dt>{{ 'expenses.notes' | transloco }}</dt>
+          <dd>{{ data.entry.notes }}</dd>
+        </div>
+      }
+    } @else {
+      @if (data.entry.odometerKm !== undefined && data.entry.odometerKm !== null) {
+        <div>
+          <dt>{{ 'expenses.odometer' | transloco }}</dt>
+          <dd>{{ data.entry.odometerKm | number: '1.0-0' }} km</dd>
+        </div>
+      }
+      @if (data.notes) {
+        <div>
+          <dt>{{ 'expenses.notes' | transloco }}</dt>
+          <dd>{{ data.notes }}</dd>
+        </div>
+      }
+    }
+
+    @if (fuelDetails(); as fuel) {
+      <div>
+        <dt>{{ 'expenses.liters' | transloco }}</dt>
+        <dd>
+          {{ fuel.liters ?? '—' }}
+          @if (fuel.liters !== undefined && fuel.liters !== null) {
+            L
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'expenses.pricePerLiter' | transloco }}</dt>
+        <dd>
+          @if (fuel.pricePerLiter !== undefined && fuel.pricePerLiter !== null) {
+            {{ fuel.pricePerLiter | number: '1.2-2' }} {{ data.currency }}/L
+          } @else {
+            —
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'expenses.fullTank' | transloco }}</dt>
+        <dd>
+          @if (fuel.fullTank === undefined || fuel.fullTank === null) {
+            —
+          } @else {
+            {{ (fuel.fullTank ? 'expenses.fullTankYes' : 'expenses.fullTankNo') | transloco }}
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'expenses.consumption' | transloco }}</dt>
+        <dd>
+          @if (fuel.consumptionPer100Km !== undefined && fuel.consumptionPer100Km !== null) {
+            {{ fuel.consumptionPer100Km | number: '1.2-2' }} l/100km
+          } @else {
+            —
+          }
+        </dd>
+      </div>
+      @if (fuel.costPer100Km !== undefined && fuel.costPer100Km !== null) {
+        <div>
+          <dt>{{ 'expenses.costPer100Km' | transloco }}</dt>
+          <dd>{{ fuel.costPer100Km | number: '1.2-2' }} {{ data.currency }}/100 km</dd>
+        </div>
+      }
+      <div>
+        <dt>{{ 'expenses.station' | transloco }}</dt>
+        <dd>{{ fuel.stationName || '—' }}</dd>
+      </div>
+    }
+
+    @if (maintenance(); as maintenance) {
+      @if (maintenance.workshopName) {
+        <div>
+          <dt>{{ 'expenses.workshop' | transloco }}</dt>
+          <dd>{{ maintenance.workshopName }}</dd>
+        </div>
+      }
+      @if (maintenance.replacedParts) {
+        <div>
+          <dt>{{ 'expenses.replacedParts' | transloco }}</dt>
+          <dd>{{ maintenance.replacedParts }}</dd>
+        </div>
+      }
+      @if (maintenance.warrantyUntil) {
+        <div>
+          <dt>{{ 'expenses.warrantyUntil' | transloco }}</dt>
+          <dd>{{ maintenance.warrantyUntil | date: 'mediumDate' }}</dd>
+        </div>
+      }
+    }
+  </dl>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="dialogRef.close('edit')">
+    {{ 'expenses.editEntry' | transloco }}
+  </button>
+  <button mat-button type="button" mat-dialog-close>
+    {{ 'common.close' | transloco }}
+  </button>
+</mat-dialog-actions>

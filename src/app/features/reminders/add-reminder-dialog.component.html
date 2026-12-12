@@ -1,4 +1,6 @@
-<h2 mat-dialog-title>{{ 'reminders.addReminder' | transloco }}</h2>
+<h2 mat-dialog-title>
+  {{ (isEditing ? 'reminders.editReminder' : 'reminders.addReminder') | transloco }}
+</h2>
 
 <form [formGroup]="form" (ngSubmit)="submit()">
   <mat-dialog-content class="grid gap-2 sm:grid-cols-2">
@@ -7,7 +9,7 @@
       <mat-select formControlName="type">
         @for (type of reminderTypes; track type) {
           <mat-option [value]="type">
-            {{ ('reminders.types.' + type) | transloco }}
+            {{ 'reminders.types.' + type | transloco }}
           </mat-option>
         }
       </mat-select>
@@ -51,7 +53,7 @@
       {{ 'common.cancel' | transloco }}
     </button>
     <button mat-flat-button type="submit" [disabled]="form.invalid || submitting()">
-      {{ 'reminders.saveReminder' | transloco }}
+      {{ (isEditing ? 'reminders.updateReminder' : 'reminders.saveReminder') | transloco }}
     </button>
   </mat-dialog-actions>
 </form>
