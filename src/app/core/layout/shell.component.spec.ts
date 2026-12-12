@@ -12,6 +12,8 @@ import { ShellComponent } from './shell.component';
 
 describe('ShellComponent', () => {
   let fixture: ComponentFixture<ShellComponent>;
+  const authenticated = signal(false);
+  const userName = signal('Mateusz');
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -28,6 +30,7 @@ describe('ShellComponent', () => {
                 reminders: 'Reminders'
               },
               shell: {
+                loggedInAs: 'Logged in as: {{username}}',
                 toggleNavigation: 'Toggle navigation',
                 vehicle: 'Vehicle',
                 toggleLanguage: 'Toggle language',
@@ -52,8 +55,8 @@ describe('ShellComponent', () => {
         {
           provide: AuthService,
           useValue: {
-            isAuthenticated: signal(false),
-            userName: signal(''),
+            isAuthenticated: authenticated,
+            userName,
             login: vi.fn(),
             logout: vi.fn()
           }
@@ -86,5 +89,19 @@ describe('ShellComponent', () => {
     const element = fixture.nativeElement as HTMLElement;
 
     expect(element.textContent).toContain('CarExpense');
+  });
+
+  it('collapses the desktop sidebar to an icon rail and shows the localized login label', () => {
+    authenticated.set(true);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.textContent).toContain('en.shell.loggedInAs');
+
+    element.querySelector<HTMLButtonElement>('.shell-toolbar button')?.click();
+    fixture.detectChanges();
+
+    expect(element.querySelector('mat-sidenav')?.classList.contains('nav-rail')).toBe(true);
+    expect(element.textContent).not.toContain('Garage');
   });
 });

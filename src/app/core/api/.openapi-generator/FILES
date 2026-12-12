@@ -5,7 +5,9 @@ api.module.ts
 api/analyticsController.service.ts
 api/api.ts
 api/expenseController.service.ts
-api/fuelController.service.ts
+api/expenseCrudController.service.ts
+api/fuel.service.ts
+api/fuelEntryController.service.ts
 api/reminderController.service.ts
 api/vehicles.service.ts
 configuration.ts
@@ -19,6 +21,7 @@ model/createReminderRequest.ts
 model/createVehicleRequest.ts
 model/createdFuelResponse.ts
 model/expenseResponse.ts
+model/fuelEntryResponse.ts
 model/fuelHistoryItem.ts
 model/maintenanceRequest.ts
 model/maintenanceResponse.ts
@@ -29,6 +32,10 @@ model/pageableObject.ts
 model/reminderResponse.ts
 model/sortObject.ts
 model/summary.ts
+model/updateExpenseRequest.ts
+model/updateFuelEntryRequest.ts
+model/updateReminderRequest.ts
+model/updateVehicleRequest.ts
 model/vehicleResponse.ts
 param.ts
 provide-api.ts

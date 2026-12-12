@@ -12,11 +12,17 @@ import { finalize } from 'rxjs';
 import {
   CreateExpenseRequest,
   CreateExpenseRequestCategoryEnum,
-  ExpenseControllerService
+  ExpenseControllerService,
+  ExpenseResponse,
+  ExpenseResponseCategoryEnum,
+  ExpenseCrudControllerService,
+  UpdateExpenseRequest,
+  UpdateExpenseRequestCategoryEnum,
 } from '../../core/api';
 
 export interface AddExpenseDialogData {
   vehicleId: string;
+  expense?: ExpenseResponse;
 }
 
 @Component({
@@ -29,33 +35,40 @@ export interface AddExpenseDialogData {
     MatSelectModule,
     MatSnackBarModule,
     ReactiveFormsModule,
-    TranslocoPipe
+    TranslocoPipe,
   ],
-  templateUrl: './add-expense-dialog.component.html'
+  templateUrl: './add-expense-dialog.component.html',
 })
 export class AddExpenseDialogComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly dialogRef = inject(MatDialogRef<AddExpenseDialogComponent>);
   private readonly data = inject<AddExpenseDialogData>(MAT_DIALOG_DATA);
   private readonly expenseApi = inject(ExpenseControllerService);
+  private readonly expenseCrudApi = inject(ExpenseCrudControllerService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly transloco = inject(TranslocoService);
 
   protected readonly submitting = signal(false);
+  protected readonly isEditing = !!this.data.expense?.id;
   protected readonly categories = Object.values(CreateExpenseRequestCategoryEnum).filter(
-    (category) => category !== CreateExpenseRequestCategoryEnum.Fuel
+    (category) =>
+      category !== CreateExpenseRequestCategoryEnum.Fuel ||
+      this.data.expense?.category === ExpenseResponseCategoryEnum.Fuel,
   );
   protected readonly maintenanceCategory = CreateExpenseRequestCategoryEnum.Maintenance;
   readonly form = this.formBuilder.nonNullable.group({
-    category: [CreateExpenseRequestCategoryEnum.Other, Validators.required],
-    title: ['', [Validators.required, Validators.maxLength(150)]],
-    expenseDate: [new Date().toISOString().slice(0, 10), Validators.required],
-    amount: [null as number | null, [Validators.required, Validators.min(0.01)]],
-    odometerKm: [null as number | null, Validators.min(0)],
-    notes: [''],
-    workshopName: [''],
-    replacedParts: [''],
-    warrantyUntil: ['']
+    category: [this.toCreateCategory(this.data.expense?.category), Validators.required],
+    title: [this.data.expense?.title ?? '', [Validators.required, Validators.maxLength(150)]],
+    expenseDate: [
+      this.data.expense?.expenseDate?.slice(0, 10) ?? new Date().toISOString().slice(0, 10),
+      Validators.required,
+    ],
+    amount: [this.data.expense?.amount ?? null, [Validators.required, Validators.min(0.01)]],
+    odometerKm: [this.data.expense?.odometerKm ?? null, Validators.min(0)],
+    notes: [this.data.expense?.notes ?? ''],
+    workshopName: [this.data.expense?.maintenance?.workshopName ?? ''],
+    replacedParts: [this.data.expense?.maintenance?.replacedParts ?? ''],
+    warrantyUntil: [this.data.expense?.maintenance?.warrantyUntil ?? ''],
   });
 
   protected submit(): void {
@@ -69,6 +82,14 @@ export class AddExpenseDialogComponent {
       return;
     }
 
+    const maintenance =
+      values.category === CreateExpenseRequestCategoryEnum.Maintenance
+        ? {
+            workshopName: values.workshopName || undefined,
+            replacedParts: values.replacedParts || undefined,
+            warrantyUntil: values.warrantyUntil || undefined,
+          }
+        : undefined;
     const request: CreateExpenseRequest = {
       category: values.category,
       title: values.title,
@@ -76,37 +97,78 @@ export class AddExpenseDialogComponent {
       amount: values.amount,
       odometerKm: values.odometerKm ?? undefined,
       notes: values.notes || undefined,
-      maintenance:
-        values.category === CreateExpenseRequestCategoryEnum.Maintenance
-          ? {
-              workshopName: values.workshopName || undefined,
-              replacedParts: values.replacedParts || undefined,
-              warrantyUntil: values.warrantyUntil || undefined
-            }
-          : undefined
+      maintenance,
+    };
+    const updateRequest: UpdateExpenseRequest = {
+      ...request,
+      category: this.toUpdateCategory(values.category),
     };
 
     this.submitting.set(true);
-    this.expenseApi
-      .create2(this.data.vehicleId, request)
-      .pipe(finalize(() => this.submitting.set(false)))
-      .subscribe({
-        next: () => {
-          this.snackBar.open(
-            this.transloco.translate('expenses.expenseAdded'),
-            this.transloco.translate('common.close'),
-            { duration: 4000 }
-          );
-          this.dialogRef.close(true);
-        },
-        error: (error: unknown) => {
-          console.error('Failed to add expense.', error);
-          this.snackBar.open(
-            this.transloco.translate('expenses.expenseAddError'),
-            this.transloco.translate('common.close'),
-            { duration: 6000 }
-          );
-        }
-      });
+    const operation =
+      this.isEditing && this.data.expense?.id
+        ? this.expenseCrudApi.update3(this.data.expense.id, updateRequest)
+        : this.expenseApi.create2(this.data.vehicleId, request);
+
+    operation.pipe(finalize(() => this.submitting.set(false))).subscribe({
+      next: () => {
+        this.snackBar.open(
+          this.transloco.translate(
+            this.isEditing ? 'expenses.expenseUpdated' : 'expenses.expenseAdded',
+          ),
+          this.transloco.translate('common.close'),
+          { duration: 4000 },
+        );
+        this.dialogRef.close(true);
+      },
+      error: (error: unknown) => {
+        console.error(`Failed to ${this.isEditing ? 'update' : 'add'} expense.`, error);
+        this.snackBar.open(
+          this.transloco.translate(
+            this.isEditing ? 'expenses.expenseUpdateError' : 'expenses.expenseAddError',
+          ),
+          this.transloco.translate('common.close'),
+          { duration: 6000 },
+        );
+      },
+    });
+  }
+
+  private toCreateCategory(
+    category: ExpenseResponseCategoryEnum | undefined,
+  ): CreateExpenseRequestCategoryEnum {
+    switch (category) {
+      case ExpenseResponseCategoryEnum.Fuel:
+        return CreateExpenseRequestCategoryEnum.Fuel;
+      case ExpenseResponseCategoryEnum.Maintenance:
+        return CreateExpenseRequestCategoryEnum.Maintenance;
+      case ExpenseResponseCategoryEnum.Insurance:
+        return CreateExpenseRequestCategoryEnum.Insurance;
+      case ExpenseResponseCategoryEnum.Tax:
+        return CreateExpenseRequestCategoryEnum.Tax;
+      case ExpenseResponseCategoryEnum.Inspection:
+        return CreateExpenseRequestCategoryEnum.Inspection;
+      default:
+        return CreateExpenseRequestCategoryEnum.Other;
+    }
+  }
+
+  private toUpdateCategory(
+    category: CreateExpenseRequestCategoryEnum,
+  ): UpdateExpenseRequestCategoryEnum {
+    switch (category) {
+      case CreateExpenseRequestCategoryEnum.Fuel:
+        return UpdateExpenseRequestCategoryEnum.Fuel;
+      case CreateExpenseRequestCategoryEnum.Maintenance:
+        return UpdateExpenseRequestCategoryEnum.Maintenance;
+      case CreateExpenseRequestCategoryEnum.Insurance:
+        return UpdateExpenseRequestCategoryEnum.Insurance;
+      case CreateExpenseRequestCategoryEnum.Tax:
+        return UpdateExpenseRequestCategoryEnum.Tax;
+      case CreateExpenseRequestCategoryEnum.Inspection:
+        return UpdateExpenseRequestCategoryEnum.Inspection;
+      default:
+        return UpdateExpenseRequestCategoryEnum.Other;
+    }
   }
 }

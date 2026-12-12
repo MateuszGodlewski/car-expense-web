@@ -20,6 +20,18 @@ mat-card-content {
   padding-top: 1rem;
 }
 
+.vehicle-card-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 1rem;
+}
+
+.vehicle-card-actions button {
+  justify-content: center;
+}
+
 dl {
   display: grid;
   gap: 0.75rem;

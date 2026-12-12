@@ -1,4 +1,12 @@
-import { computed, DOCUMENT, inject, Injectable, signal, Signal, WritableSignal } from '@angular/core';
+import {
+  computed,
+  DOCUMENT,
+  inject,
+  Injectable,
+  signal,
+  Signal,
+  WritableSignal,
+} from '@angular/core';
 import { finalize } from 'rxjs';
 
 import { VehiclesService, VehicleResponse } from '../api';
@@ -33,7 +41,7 @@ export class VehicleContextService {
         },
         error: (error: unknown) => {
           console.error('Failed to load vehicles.', error);
-        }
+        },
       });
   }
 
@@ -52,6 +60,18 @@ export class VehicleContextService {
     if (vehicle.id) {
       this.selectVehicle(vehicle.id);
     }
+  }
+
+  updateVehicleInState(vehicle: VehicleResponse): void {
+    if (!vehicle.id) {
+      return;
+    }
+
+    this.vehiclesState.update((vehicles) =>
+      vehicles.map((currentVehicle) =>
+        currentVehicle.id === vehicle.id ? vehicle : currentVehicle,
+      ),
+    );
   }
 
   private resolveSelectedVehicle(vehicles: VehicleResponse[]): void {

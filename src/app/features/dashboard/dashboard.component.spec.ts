@@ -116,6 +116,8 @@ describe('DashboardComponent', () => {
                 {
                   id: 'reminder-1',
                   title: 'Insurance renewal',
+                  dueDate: '2026-12-25',
+                  dueOdometerKm: 20000,
                   status: 'UPCOMING'
                 }
               ])
@@ -142,5 +144,14 @@ describe('DashboardComponent', () => {
     expect(element.textContent).toContain('55.00');
     expect(element.textContent).toContain('6.25 l/100km');
     expect(element.textContent).toContain('Insurance renewal');
+    expect(element.textContent).toContain('2026-12-25');
+    expect(element.textContent).toContain('20,000 km');
+    expect(element.textContent).toContain('en.dashboard.dueDate');
+    expect(element.textContent).toContain('en.dashboard.dueOdometer');
+    const icons = Array.from(element.querySelectorAll('mat-icon')).map((icon) =>
+      icon.textContent?.trim()
+    );
+    expect(icons).toContain('calendar_today');
+    expect(icons).toContain('speed');
   });
 });

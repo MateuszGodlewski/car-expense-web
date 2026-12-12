@@ -4,14 +4,24 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 
-import { ReminderControllerService } from '../../core/api';
+import {
+  CreateReminderRequestTypeEnum,
+  ReminderControllerService,
+  ReminderResponse,
+  ReminderResponseTypeEnum,
+} from '../../core/api';
 import { AddReminderDialogComponent } from './add-reminder-dialog.component';
 
 describe('AddReminderDialogComponent', () => {
   let fixture: ComponentFixture<AddReminderDialogComponent>;
   let component: AddReminderDialogComponent;
+  let dialogData: { vehicleId: string; reminder?: ReminderResponse };
+  let updateReminder: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
+    dialogData = { vehicleId: 'vehicle-1' };
+    updateReminder = vi.fn(() => of({ id: 'reminder-1' }));
+
     await TestBed.configureTestingModule({
       imports: [
         AddReminderDialogComponent,
@@ -32,36 +42,39 @@ describe('AddReminderDialogComponent', () => {
                   INSURANCE: 'Insurance',
                   INSPECTION: 'Inspection',
                   SERVICE: 'Service',
-                  OTHER: 'Other'
-                }
+                  OTHER: 'Other',
+                },
               },
               validation: {
                 positive: 'Enter a positive value.',
-                required: 'Required.'
-              }
-            }
+                required: 'Required.',
+              },
+            },
           },
-          translocoConfig: { defaultLang: 'en' }
-        })
+          translocoConfig: { defaultLang: 'en' },
+        }),
       ],
       providers: [
         {
           provide: MAT_DIALOG_DATA,
-          useValue: { vehicleId: 'vehicle-1' }
+          useValue: dialogData,
         },
         {
           provide: MatDialogRef,
-          useValue: { close: vi.fn() }
+          useValue: { close: vi.fn() },
         },
         {
           provide: ReminderControllerService,
-          useValue: { create: vi.fn(() => of({ id: 'reminder-1' })) }
+          useValue: {
+            create: vi.fn(() => of({ id: 'reminder-1' })),
+            update1: updateReminder,
+          },
         },
         {
           provide: MatSnackBar,
-          useValue: { open: vi.fn() }
-        }
-      ]
+          useValue: { open: vi.fn() },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AddReminderDialogComponent);
@@ -86,5 +99,38 @@ describe('AddReminderDialogComponent', () => {
     component.form.controls.dueOdometerKm.setValue(0);
 
     expect(component.form.controls.dueOdometerKm.hasError('min')).toBe(true);
+  });
+
+  it('updates an existing reminder with its edited due information', () => {
+    dialogData.reminder = {
+      id: 'reminder-1',
+      title: 'Insurance renewal',
+      type: ReminderResponseTypeEnum.Insurance,
+      dueDate: '2027-01-15',
+      dueOdometerKm: 45000,
+      notes: 'Compare providers',
+    };
+    const editFixture = TestBed.createComponent(AddReminderDialogComponent);
+    const editComponent = editFixture.componentInstance;
+    editFixture.detectChanges();
+    editComponent.form.setValue({
+      type: CreateReminderRequestTypeEnum.Insurance,
+      title: 'Renew insurance',
+      dueDate: '2027-02-15',
+      dueOdometerKm: 46000,
+      notes: 'Review offers',
+    });
+
+    editFixture.nativeElement
+      .querySelector('form')
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    expect(updateReminder).toHaveBeenCalledWith('reminder-1', {
+      title: 'Renew insurance',
+      type: 'INSURANCE',
+      dueDate: '2027-02-15',
+      dueOdometerKm: 46000,
+      notes: 'Review offers',
+    });
   });
 });

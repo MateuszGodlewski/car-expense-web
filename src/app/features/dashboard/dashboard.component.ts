@@ -1,5 +1,6 @@
-import { DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -43,6 +44,7 @@ Chart.register(
 @Component({
   selector: 'app-dashboard',
   imports: [
+    DatePipe,
     DecimalPipe,
     MatButtonModule,
     MatCardModule,
@@ -69,10 +71,20 @@ export class DashboardComponent {
   readonly monthlyCosts = signal<MonthlyCost[]>([]);
   readonly reminders = signal<ReminderResponse[]>([]);
   readonly loading = signal(false);
+  protected readonly activeLanguage = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang()
+  });
   readonly hasVehicle = computed(() => this.vehicleContext.selectedVehicle() !== null);
   readonly upcomingReminders = computed(() =>
-    this.reminders().filter((reminder) => reminder.status !== 'COMPLETED').slice(0, 5)
+    this.reminders()
+      .filter((reminder) => reminder.status !== 'COMPLETED')
+      .slice(0, 5)
   );
+
+  protected formatDueOdometer(odometerKm: number): string {
+    const locale = this.activeLanguage() === 'pl' ? 'pl-PL' : 'en-US';
+    return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(odometerKm);
+  }
 
   constructor() {
     effect(() => {

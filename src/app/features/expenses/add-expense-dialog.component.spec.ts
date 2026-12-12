@@ -8,7 +8,9 @@ import {
   CreateExpenseRequest,
   CreateExpenseRequestCategoryEnum,
   ExpenseControllerService,
-  ExpenseResponse
+  ExpenseCrudControllerService,
+  ExpenseResponse,
+  ExpenseResponseCategoryEnum,
 } from '../../core/api';
 import { AddExpenseDialogComponent } from './add-expense-dialog.component';
 
@@ -16,15 +18,17 @@ describe('AddExpenseDialogComponent', () => {
   let fixture: ComponentFixture<AddExpenseDialogComponent>;
   let component: AddExpenseDialogComponent;
   let createExpense: ReturnType<
-    typeof vi.fn<
-      (vehicleId: string, request: CreateExpenseRequest) => Observable<ExpenseResponse>
-    >
+    typeof vi.fn<(vehicleId: string, request: CreateExpenseRequest) => Observable<ExpenseResponse>>
   >;
   let dialogRef: { close: ReturnType<typeof vi.fn> };
+  let dialogData: { vehicleId: string; expense?: ExpenseResponse };
+  let updateExpense: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     createExpense = vi.fn(() => of({ id: 'expense-1' }));
     dialogRef = { close: vi.fn() };
+    dialogData = { vehicleId: 'vehicle-1' };
+    updateExpense = vi.fn(() => of({ id: 'expense-1' }));
 
     await TestBed.configureTestingModule({
       imports: [
@@ -42,7 +46,7 @@ describe('AddExpenseDialogComponent', () => {
                   INSURANCE: 'Insurance',
                   TAX: 'Tax',
                   INSPECTION: 'Inspection',
-                  OTHER: 'Other'
+                  OTHER: 'Other',
                 },
                 date: 'Date',
                 notes: 'Notes',
@@ -50,36 +54,42 @@ describe('AddExpenseDialogComponent', () => {
                 replacedParts: 'Replaced parts',
                 saveExpense: 'Save Expense',
                 title: 'Title',
+                titlePlaceholder: 'e.g. Oil and filter change',
                 warrantyUntil: 'Warranty until',
-                workshop: 'Workshop'
+                workshop: 'Workshop',
               },
               validation: {
                 positive: 'Enter a positive value.',
-                required: 'Required.'
-              }
-            }
+                nonNegative: 'Must be greater than or equal to 0.',
+                required: 'Required.',
+              },
+            },
           },
-          translocoConfig: { defaultLang: 'en' }
-        })
+          translocoConfig: { defaultLang: 'en' },
+        }),
       ],
       providers: [
         {
           provide: MAT_DIALOG_DATA,
-          useValue: { vehicleId: 'vehicle-1' }
+          useValue: dialogData,
         },
         {
           provide: MatDialogRef,
-          useValue: dialogRef
+          useValue: dialogRef,
         },
         {
           provide: ExpenseControllerService,
-          useValue: { create2: createExpense }
+          useValue: { create2: createExpense },
+        },
+        {
+          provide: ExpenseCrudControllerService,
+          useValue: { update3: updateExpense },
         },
         {
           provide: MatSnackBar,
-          useValue: { open: vi.fn() }
-        }
-      ]
+          useValue: { open: vi.fn() },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AddExpenseDialogComponent);
@@ -97,12 +107,12 @@ describe('AddExpenseDialogComponent', () => {
       notes: 'Annual service',
       workshopName: 'Local Garage',
       replacedParts: 'Oil filter',
-      warrantyUntil: '2027-12-11'
+      warrantyUntil: '2027-12-11',
     });
 
-    fixture.nativeElement.querySelector('form').dispatchEvent(
-      new Event('submit', { bubbles: true, cancelable: true })
-    );
+    fixture.nativeElement
+      .querySelector('form')
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 
     expect(createExpense).toHaveBeenCalledWith('vehicle-1', {
       category: CreateExpenseRequestCategoryEnum.Maintenance,
@@ -114,8 +124,8 @@ describe('AddExpenseDialogComponent', () => {
       maintenance: {
         workshopName: 'Local Garage',
         replacedParts: 'Oil filter',
-        warrantyUntil: '2027-12-11'
-      }
+        warrantyUntil: '2027-12-11',
+      },
     });
     expect(dialogRef.close).toHaveBeenCalledWith(true);
   });
@@ -130,12 +140,12 @@ describe('AddExpenseDialogComponent', () => {
       notes: '',
       workshopName: '',
       replacedParts: '',
-      warrantyUntil: ''
+      warrantyUntil: '',
     });
 
-    fixture.nativeElement.querySelector('form').dispatchEvent(
-      new Event('submit', { bubbles: true, cancelable: true })
-    );
+    fixture.nativeElement
+      .querySelector('form')
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 
     expect(createExpense).toHaveBeenCalledWith('vehicle-1', {
       category: CreateExpenseRequestCategoryEnum.Insurance,
@@ -144,7 +154,62 @@ describe('AddExpenseDialogComponent', () => {
       amount: 1200,
       odometerKm: undefined,
       notes: undefined,
-      maintenance: undefined
+      maintenance: undefined,
     });
+  });
+
+  it('uses an expense-specific title placeholder and validates negative odometer values', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    const titleInput = element.querySelector<HTMLInputElement>('[formcontrolname="title"]');
+    expect(titleInput?.placeholder).toBe('en.expenses.titlePlaceholder');
+
+    component.form.controls.odometerKm.setValue(-1);
+    component.form.controls.odometerKm.markAsTouched();
+    fixture.detectChanges();
+
+    expect(element.textContent).toContain('en.validation.nonNegative');
+  });
+
+  it('updates an existing expense with its edited maintenance fields', () => {
+    dialogData.expense = {
+      id: 'expense-1',
+      category: ExpenseResponseCategoryEnum.Maintenance,
+      title: 'Oil change',
+      expenseDate: '2026-12-11',
+      amount: 450,
+      odometerKm: 12500,
+    };
+    const editFixture = TestBed.createComponent(AddExpenseDialogComponent);
+    const editComponent = editFixture.componentInstance;
+    editFixture.detectChanges();
+    editComponent.form.setValue({
+      category: CreateExpenseRequestCategoryEnum.Maintenance,
+      title: 'Oil and filter change',
+      expenseDate: '2026-12-11',
+      amount: 475,
+      odometerKm: 12600,
+      notes: 'Annual service',
+      workshopName: 'Local Garage',
+      replacedParts: 'Oil filter',
+      warrantyUntil: '2027-12-11',
+    });
+
+    editFixture.nativeElement
+      .querySelector('form')
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    expect(updateExpense).toHaveBeenCalledWith(
+      'expense-1',
+      expect.objectContaining({
+        title: 'Oil and filter change',
+        amount: 475,
+        maintenance: {
+          workshopName: 'Local Garage',
+          replacedParts: 'Oil filter',
+          warrantyUntil: '2027-12-11',
+        },
+      }),
+    );
+    expect(dialogRef.close).toHaveBeenCalledWith(true);
   });
 });

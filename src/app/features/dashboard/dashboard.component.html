@@ -36,7 +36,10 @@
         <mat-card-content>
           <strong>{{ summary.costPer100Km ?? 0 | number: '1.2-2' }}</strong>
           <span>{{ vehicleContext.selectedVehicle()?.currency }}/100 km</span>
-          <small>{{ summary.costPerKm ?? 0 | number: '1.3-3' }} {{ vehicleContext.selectedVehicle()?.currency }}/km</small>
+          <small
+            >{{ summary.costPerKm ?? 0 | number: '1.3-3' }}
+            {{ vehicleContext.selectedVehicle()?.currency }}/km</small
+          >
         </mat-card-content>
       </mat-card>
 
@@ -73,7 +76,10 @@
         </mat-card-header>
         <mat-card-content>
           <div class="chart-container">
-            <canvas #categoryChart [attr.aria-label]="'dashboard.categoryChartLabel' | transloco"></canvas>
+            <canvas
+              #categoryChart
+              [attr.aria-label]="'dashboard.categoryChartLabel' | transloco"
+            ></canvas>
           </div>
         </mat-card-content>
       </mat-card>
@@ -84,7 +90,10 @@
         </mat-card-header>
         <mat-card-content>
           <div class="chart-container">
-            <canvas #monthlyChart [attr.aria-label]="'dashboard.monthlyChartLabel' | transloco"></canvas>
+            <canvas
+              #monthlyChart
+              [attr.aria-label]="'dashboard.monthlyChartLabel' | transloco"
+            ></canvas>
           </div>
         </mat-card-content>
       </mat-card>
@@ -102,8 +111,31 @@
             @for (reminder of upcomingReminders(); track reminder.id) {
               <li>
                 <span>{{ reminder.title }}</span>
+                <span class="reminder-due-details flex flex-col gap-1">
+                  @if (reminder.dueDate) {
+                    <span class="flex items-center gap-1">
+                      <mat-icon aria-hidden="true">calendar_today</mat-icon>
+                      <span>
+                        {{ 'dashboard.dueDate' | transloco }}
+                        {{
+                          reminder.dueDate
+                            | date: (activeLanguage() === 'pl' ? 'dd.MM.yyyy' : 'yyyy-MM-dd')
+                        }}
+                      </span>
+                    </span>
+                  }
+                  @if (reminder.dueOdometerKm !== undefined && reminder.dueOdometerKm !== null) {
+                    <span class="flex items-center gap-1">
+                      <mat-icon aria-hidden="true">speed</mat-icon>
+                      <span>
+                        {{ 'dashboard.dueOdometer' | transloco }}
+                        {{ formatDueOdometer(reminder.dueOdometerKm) }} km
+                      </span>
+                    </span>
+                  }
+                </span>
                 <span class="status-badge" [class.overdue]="reminder.status === 'OVERDUE'">
-                  {{ ('reminders.statuses.' + (reminder.status ?? 'UPCOMING')) | transloco }}
+                  {{ 'reminders.statuses.' + (reminder.status ?? 'UPCOMING') | transloco }}
                 </span>
               </li>
             }
