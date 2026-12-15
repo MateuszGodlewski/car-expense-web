@@ -1,6 +1,6 @@
 # CarExpenseWeb
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Angular frontend for the CarExpense API.
 
 ## Development server
 
@@ -35,6 +35,33 @@ ng build
 ```
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+
+## Runtime configuration
+
+The application loads `config.json` before bootstrap. The production build therefore does not contain
+environment-specific API or OIDC URLs. Deploy a `config.json` file alongside the built application
+assets with this shape:
+
+```json
+{
+  "apiBaseUrl": "https://api.example.com",
+  "oidc": {
+    "authority": "https://auth.example.com/realms/carexpense",
+    "clientId": "carexpense-web",
+    "scope": "openid profile email",
+    "responseType": "code",
+    "silentRenew": true,
+    "useRefreshToken": true
+  }
+}
+```
+
+The login redirect and post-logout redirect are derived from `window.location.origin`. Configure that
+exact origin as an allowed redirect URI and web origin in the OIDC provider. The API must allow the
+same frontend origin through CORS.
+
+The checked-in [`public/config.json`](public/config.json) contains local development values. Replace
+it during deployment or mount a deployment-specific file at the same path.
 
 ## API client
 

@@ -3,10 +3,12 @@ import { inject } from '@angular/core';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { switchMap, take } from 'rxjs';
 
-import { environment } from '../../../environments/environment';
+import { RUNTIME_CONFIG } from '../config/runtime-config';
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
-  if (!request.url.startsWith(environment.apiBaseUrl)) {
+  const runtimeConfig = inject(RUNTIME_CONFIG);
+
+  if (!request.url.startsWith(runtimeConfig.apiBaseUrl)) {
     return next(request);
   }
 
