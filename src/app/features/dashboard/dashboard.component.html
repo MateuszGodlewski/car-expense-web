@@ -15,7 +15,16 @@
     </mat-card>
   } @else if (loading()) {
     <p class="table-message" aria-live="polite">{{ 'dashboard.loading' | transloco }}</p>
-  } @else if (summary(); as summary) {
+  } @else {
+    @if (loadError(); as error) {
+      <div class="load-error" role="alert">
+        <span>{{ error.message }}</span>
+        <button mat-stroked-button type="button" (click)="retry()">
+          {{ 'common.retry' | transloco }}
+        </button>
+      </div>
+    }
+    @if (summary(); as summary) {
     <div class="kpi-grid">
       <mat-card class="kpi-card">
         <mat-card-header>
@@ -144,5 +153,6 @@
         <a mat-button routerLink="/reminders">{{ 'dashboard.viewAllReminders' | transloco }}</a>
       </mat-card-content>
     </mat-card>
+    }
   }
 </section>

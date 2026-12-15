@@ -11,7 +11,11 @@
     "close": "Close",
     "confirmDeleteMessage": "Are you sure you want to delete {{itemName}}? This action cannot be undone.",
     "confirmDeleteTitle": "Delete item?",
-    "delete": "Delete"
+    "delete": "Delete",
+    "genericApiError": "The request failed. Please try again.",
+    "genericSaveError": "Could not save your changes. Please try again.",
+    "loadError": "Could not load data.",
+    "retry": "Retry"
   },
   "dashboard": {
     "addFirstVehicle": "Add your first vehicle",

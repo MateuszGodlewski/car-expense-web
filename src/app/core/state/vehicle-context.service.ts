@@ -10,6 +10,7 @@ import {
 import { finalize } from 'rxjs';
 
 import { VehiclesService, VehicleResponse } from '../api';
+import { ApiError } from '../api-error';
 
 const SELECTED_VEHICLE_STORAGE_KEY = 'carexpense_selected_vehicle_id';
 
@@ -19,6 +20,7 @@ export class VehicleContextService {
   private readonly vehiclesApi = inject(VehiclesService);
   private readonly vehiclesState = signal<VehicleResponse[]>([]);
   private readonly loadingState = signal(false);
+  private readonly errorState = signal<ApiError | null>(null);
 
   readonly vehicles: Signal<VehicleResponse[]> = this.vehiclesState.asReadonly();
   readonly selectedVehicleId: WritableSignal<string | null> = signal(this.readSelectedVehicleId());
@@ -27,9 +29,11 @@ export class VehicleContextService {
     return this.vehicles().find((vehicle) => vehicle.id === selectedId) ?? null;
   });
   readonly loading: Signal<boolean> = this.loadingState.asReadonly();
+  readonly error: Signal<ApiError | null> = this.errorState.asReadonly();
 
   loadVehicles(): void {
     this.loadingState.set(true);
+    this.errorState.set(null);
 
     this.vehiclesApi
       .getUserVehicles()
@@ -39,8 +43,8 @@ export class VehicleContextService {
           this.vehiclesState.set(vehicles);
           this.resolveSelectedVehicle(vehicles);
         },
-        error: (error: unknown) => {
-          console.error('Failed to load vehicles.', error);
+        error: (error: ApiError) => {
+          this.errorState.set(error);
         },
       });
   }

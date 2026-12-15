@@ -11,7 +11,11 @@
     "close": "Zamknij",
     "confirmDeleteMessage": "Czy na pewno chcesz usunąć {{itemName}}? Tej czynności nie można cofnąć.",
     "confirmDeleteTitle": "Usunąć element?",
-    "delete": "Usuń"
+    "delete": "Usuń",
+    "genericApiError": "Żądanie nie powiodło się. Spróbuj ponownie.",
+    "genericSaveError": "Nie udało się zapisać zmian. Spróbuj ponownie.",
+    "loadError": "Nie udało się wczytać danych.",
+    "retry": "Ponów"
   },
   "dashboard": {
     "addFirstVehicle": "Dodaj pierwszy pojazd",

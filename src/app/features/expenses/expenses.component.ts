@@ -22,7 +22,9 @@ import {
   FuelHistoryItem,
   PageExpenseResponse,
 } from '../../core/api';
+import { apiErrorMessage } from '../../core/api-error';
 import { VehicleContextService } from '../../core/state/vehicle-context.service';
+import { ApiError } from '../../core/api-error';
 import { ConfirmDeleteDialogComponent } from '../../shared/confirm-delete-dialog.component';
 import { AddExpenseDialogComponent } from './add-expense-dialog.component';
 import { AddFuelDialogComponent } from './add-fuel-dialog.component';
@@ -64,6 +66,9 @@ export class ExpensesComponent {
   protected readonly expenses = signal<ExpenseResponse[]>([]);
   readonly fuelEntries = signal<FuelHistoryItem[]>([]);
   protected readonly loading = signal(false);
+  protected readonly expenseError = signal<ApiError | null>(null);
+  protected readonly fuelLoading = signal(false);
+  protected readonly fuelError = signal<ApiError | null>(null);
   protected readonly pageIndex = signal(0);
   protected readonly pageSize = signal(PAGE_SIZE);
   protected readonly totalExpenses = signal(0);
@@ -97,6 +102,8 @@ export class ExpensesComponent {
         this.expenses.set([]);
         this.fuelEntries.set([]);
         this.totalExpenses.set(0);
+        this.expenseError.set(null);
+        this.fuelError.set(null);
       }
     });
   }
@@ -211,8 +218,7 @@ export class ExpensesComponent {
               this.reload();
             },
             error: (error: unknown) => {
-              console.error('Failed to delete expense.', error);
-              this.showMessage('expenses.expenseDeleteError');
+              this.showApiError(error);
             },
           });
         }
@@ -243,8 +249,7 @@ export class ExpensesComponent {
               this.reload();
             },
             error: (error: unknown) => {
-              console.error('Failed to delete fuel entry.', error);
-              this.showMessage('expenses.fuelDeleteError');
+              this.showApiError(error);
             },
           });
         }
@@ -292,6 +297,7 @@ export class ExpensesComponent {
 
   private loadData(vehicleId: string): void {
     this.loading.set(true);
+    this.expenseError.set(null);
     this.expenseApi
       .list1(vehicleId, this.pageIndex(), this.pageSize())
       .pipe(finalize(() => this.loading.set(false)))
@@ -300,25 +306,35 @@ export class ExpensesComponent {
           this.expenses.set(response.content ?? []);
           this.totalExpenses.set(response.totalElements ?? response.content?.length ?? 0);
         },
-        error: (error: unknown) => {
-          console.error('Failed to load expenses.', error);
-          this.expenses.set([]);
-          this.totalExpenses.set(0);
+        error: (error: ApiError) => {
+          this.expenseError.set(error);
         },
       });
 
-    this.fuelApi.history(vehicleId).subscribe({
-      next: (entries) => this.fuelEntries.set(entries),
-      error: (error: unknown) => {
-        console.error('Failed to load fuel entries.', error);
-        this.fuelEntries.set([]);
-      },
-    });
+    this.fuelLoading.set(true);
+    this.fuelError.set(null);
+    this.fuelApi
+      .history(vehicleId)
+      .pipe(finalize(() => this.fuelLoading.set(false)))
+      .subscribe({
+        next: (entries) => this.fuelEntries.set(entries),
+        error: (error: ApiError) => {
+          this.fuelError.set(error);
+        },
+      });
   }
 
   private showMessage(key: string): void {
     this.snackBar.open(this.transloco.translate(key), this.transloco.translate('common.close'), {
       duration: 4000,
     });
+  }
+
+  private showApiError(error: unknown): void {
+    this.snackBar.open(
+      apiErrorMessage(error, this.transloco.translate('common.genericSaveError')),
+      this.transloco.translate('common.close'),
+      { duration: 6000 },
+    );
   }
 }

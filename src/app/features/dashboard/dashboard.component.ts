@@ -17,7 +17,7 @@ import {
   LinearScale,
   Tooltip
 } from 'chart.js';
-import { forkJoin } from 'rxjs';
+import { finalize, forkJoin } from 'rxjs';
 
 import {
   AnalyticsControllerService,
@@ -29,6 +29,7 @@ import {
 } from '../../core/api';
 import { VehicleContextService } from '../../core/state/vehicle-context.service';
 import { ThemeService } from '../../core/theme/theme.service';
+import { ApiError } from '../../core/api-error';
 
 Chart.register(
   ArcElement,
@@ -71,6 +72,7 @@ export class DashboardComponent {
   readonly monthlyCosts = signal<MonthlyCost[]>([]);
   readonly reminders = signal<ReminderResponse[]>([]);
   readonly loading = signal(false);
+  readonly loadError = signal<ApiError | null>(null);
   protected readonly activeLanguage = toSignal(this.transloco.langChanges$, {
     initialValue: this.transloco.getActiveLang()
   });
@@ -114,30 +116,36 @@ export class DashboardComponent {
 
   private loadDashboard(vehicleId: string): void {
     this.loading.set(true);
+    this.loadError.set(null);
 
     forkJoin({
       summary: this.analyticsApi.summary(vehicleId),
       monthlyCosts: this.analyticsApi.monthly(vehicleId),
       reminders: this.reminderApi.list(vehicleId)
-    }).subscribe({
-      next: ({ summary, monthlyCosts, reminders }) => {
-        this.summary.set(summary);
-        this.monthlyCosts.set(monthlyCosts);
-        this.reminders.set(reminders);
-        this.loading.set(false);
-      },
-      error: (error: unknown) => {
-        console.error('Failed to load dashboard analytics.', error);
-        this.clearDashboard();
-        this.loading.set(false);
-      }
-    });
+    })
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: ({ summary, monthlyCosts, reminders }) => {
+          this.summary.set(summary);
+          this.monthlyCosts.set(monthlyCosts);
+          this.reminders.set(reminders);
+        },
+        error: (error: ApiError) => this.loadError.set(error)
+      });
+  }
+
+  protected retry(): void {
+    const vehicleId = this.vehicleContext.selectedVehicleId();
+    if (vehicleId) {
+      this.loadDashboard(vehicleId);
+    }
   }
 
   private clearDashboard(): void {
     this.summary.set(null);
     this.monthlyCosts.set([]);
     this.reminders.set([]);
+    this.loadError.set(null);
     this.categoryChart?.destroy();
     this.monthlyChart?.destroy();
   }

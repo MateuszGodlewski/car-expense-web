@@ -35,9 +35,18 @@
       <mat-tab [label]="'expenses.expensesTab' | transloco">
         @if (loading()) {
           <p class="table-message" aria-live="polite">{{ 'expenses.loading' | transloco }}</p>
-        } @else if (expenses().length === 0) {
+        }
+        @if (expenseError(); as error) {
+          <div class="load-error" role="alert">
+            <span>{{ error.message }}</span>
+            <button mat-stroked-button type="button" (click)="reload()">
+              {{ 'common.retry' | transloco }}
+            </button>
+          </div>
+        }
+        @if (!loading() && expenses().length === 0 && !expenseError()) {
           <p class="table-message">{{ 'expenses.noExpenses' | transloco }}</p>
-        } @else {
+        } @else if (!loading() && expenses().length > 0) {
           <div class="table-container">
             <table mat-table [dataSource]="expenses()">
               <ng-container matColumnDef="date">
@@ -139,9 +148,20 @@
       </mat-tab>
 
       <mat-tab [label]="'expenses.fuelTab' | transloco">
-        @if (fuelEntries().length === 0) {
+        @if (fuelLoading()) {
+          <p class="table-message" aria-live="polite">{{ 'expenses.loading' | transloco }}</p>
+        }
+        @if (fuelError(); as error) {
+          <div class="load-error" role="alert">
+            <span>{{ error.message }}</span>
+            <button mat-stroked-button type="button" (click)="reload()">
+              {{ 'common.retry' | transloco }}
+            </button>
+          </div>
+        }
+        @if (!fuelLoading() && fuelEntries().length === 0 && !fuelError()) {
           <p class="table-message">{{ 'expenses.noFuelEntries' | transloco }}</p>
-        } @else {
+        } @else if (!fuelLoading() && fuelEntries().length > 0) {
           <div class="table-container">
             <table mat-table [dataSource]="fuelEntries()">
               <ng-container matColumnDef="date">
