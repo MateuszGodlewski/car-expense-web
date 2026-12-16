@@ -76,6 +76,7 @@ describe('GarageComponent', () => {
             vehicles,
             selectedVehicleId,
             loading: signal(false),
+            error: signal(null),
             selectVehicle: vi.fn(),
             loadVehicles,
           },

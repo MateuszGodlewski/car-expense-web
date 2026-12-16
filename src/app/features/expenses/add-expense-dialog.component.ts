@@ -19,6 +19,7 @@ import {
   UpdateExpenseRequest,
   UpdateExpenseRequestCategoryEnum,
 } from '../../core/api';
+import { apiErrorMessage, applyApiFieldErrors } from '../../core/api-error';
 
 export interface AddExpenseDialogData {
   vehicleId: string;
@@ -122,10 +123,11 @@ export class AddExpenseDialogComponent {
         this.dialogRef.close(true);
       },
       error: (error: unknown) => {
-        console.error(`Failed to ${this.isEditing ? 'update' : 'add'} expense.`, error);
+        applyApiFieldErrors(this.form, error);
         this.snackBar.open(
-          this.transloco.translate(
-            this.isEditing ? 'expenses.expenseUpdateError' : 'expenses.expenseAddError',
+          apiErrorMessage(
+            error,
+            this.transloco.translate('common.genericSaveError'),
           ),
           this.transloco.translate('common.close'),
           { duration: 6000 },

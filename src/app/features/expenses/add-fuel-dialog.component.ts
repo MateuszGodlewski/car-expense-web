@@ -18,6 +18,7 @@ import {
   FuelHistoryItem,
   UpdateFuelEntryRequest,
 } from '../../core/api';
+import { apiErrorMessage, applyApiFieldErrors } from '../../core/api-error';
 import { VehicleContextService } from '../../core/state/vehicle-context.service';
 
 export interface AddFuelDialogData {
@@ -139,10 +140,11 @@ export class AddFuelDialogComponent {
         this.dialogRef.close(true);
       },
       error: (error: unknown) => {
-        console.error(`Failed to ${this.isEditing ? 'update' : 'add'} fuel entry.`, error);
+        applyApiFieldErrors(this.form, error);
         this.snackBar.open(
-          this.transloco.translate(
-            this.isEditing ? 'expenses.fuelUpdateError' : 'expenses.fuelAddError',
+          apiErrorMessage(
+            error,
+            this.transloco.translate('common.genericSaveError'),
           ),
           this.transloco.translate('common.close'),
           { duration: 6000 },

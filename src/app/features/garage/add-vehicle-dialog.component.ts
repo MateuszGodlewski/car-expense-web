@@ -17,6 +17,7 @@ import {
   VehicleResponse,
   VehiclesService,
 } from '../../core/api';
+import { apiErrorMessage, applyApiFieldErrors } from '../../core/api-error';
 import { VehicleContextService } from '../../core/state/vehicle-context.service';
 
 export interface AddVehicleDialogData {
@@ -115,10 +116,11 @@ export class AddVehicleDialogComponent {
         this.dialogRef.close(vehicle);
       },
       error: (error: unknown) => {
-        console.error(`Failed to ${this.isEditing ? 'update' : 'add'} vehicle.`, error);
+        applyApiFieldErrors(this.form, error);
         this.snackBar.open(
-          this.transloco.translate(
-            this.isEditing ? 'garage.vehicleUpdateError' : 'garage.vehicleAddError',
+          apiErrorMessage(
+            error,
+            this.transloco.translate('common.genericSaveError'),
           ),
           this.transloco.translate('common.close'),
           { duration: 6000 },

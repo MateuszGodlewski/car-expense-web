@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { Observable, of } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 
 import {
   CreateExpenseRequest,
@@ -13,6 +13,7 @@ import {
   ExpenseResponseCategoryEnum,
 } from '../../core/api';
 import { AddExpenseDialogComponent } from './add-expense-dialog.component';
+import { ApiErrorException } from '../../core/api-error';
 
 describe('AddExpenseDialogComponent', () => {
   let fixture: ComponentFixture<AddExpenseDialogComponent>;
@@ -23,6 +24,7 @@ describe('AddExpenseDialogComponent', () => {
   let dialogRef: { close: ReturnType<typeof vi.fn> };
   let dialogData: { vehicleId: string; expense?: ExpenseResponse };
   let updateExpense: ReturnType<typeof vi.fn>;
+  let snackBarOpen: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     createExpense = vi.fn(() => of({ id: 'expense-1' }));
@@ -85,14 +87,11 @@ describe('AddExpenseDialogComponent', () => {
           provide: ExpenseCrudControllerService,
           useValue: { update3: updateExpense },
         },
-        {
-          provide: MatSnackBar,
-          useValue: { open: vi.fn() },
-        },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AddExpenseDialogComponent);
+    snackBarOpen = vi.spyOn(fixture.debugElement.injector.get(MatSnackBar), 'open');
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -110,9 +109,8 @@ describe('AddExpenseDialogComponent', () => {
       warrantyUntil: '2027-12-11',
     });
 
-    fixture.nativeElement
-      .querySelector('form')
-      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    expect(component.form.valid).toBe(true);
+    (component as unknown as { submit(): void }).submit();
 
     expect(createExpense).toHaveBeenCalledWith('vehicle-1', {
       category: CreateExpenseRequestCategoryEnum.Maintenance,
@@ -211,5 +209,45 @@ describe('AddExpenseDialogComponent', () => {
       }),
     );
     expect(dialogRef.close).toHaveBeenCalledWith(true);
+  });
+
+  it('shows the server message and applies matching field errors', () => {
+    const failure = new Subject<ExpenseResponse>();
+    createExpense.mockReturnValueOnce(failure);
+    component.form.setValue({
+      category: CreateExpenseRequestCategoryEnum.Other,
+      title: 'Parking',
+      expenseDate: '2026-12-11',
+      amount: 20,
+      odometerKm: null,
+      notes: '',
+      workshopName: '',
+      replacedParts: '',
+      warrantyUntil: '',
+    });
+
+    expect(component.form.valid).toBe(true);
+    (component as unknown as { submit(): void }).submit();
+
+    expect(createExpense).toHaveBeenCalledOnce();
+    failure.error(
+      new ApiErrorException({
+        status: 400,
+        code: 'VALIDATION_FAILED',
+        message: 'Expense data is invalid.',
+        fieldErrors: [
+          { field: 'amount', message: 'Amount must be positive.' },
+          { field: 'unknownField', message: 'Ignored.' },
+        ],
+      }),
+    );
+    expect(snackBarOpen).toHaveBeenCalledWith(
+      'Expense data is invalid.',
+      'en.common.close',
+      expect.objectContaining({ duration: 6000 }),
+    );
+    expect(component.form.controls.amount.errors?.['server']).toBe('Amount must be positive.');
+    expect(component.form.controls.amount.touched).toBe(true);
+    expect(dialogRef.close).not.toHaveBeenCalled();
   });
 });

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import {
   ExpenseControllerService,
@@ -13,6 +13,7 @@ import {
   VehicleResponse,
 } from '../../core/api';
 import { VehicleContextService } from '../../core/state/vehicle-context.service';
+import { ApiErrorException } from '../../core/api-error';
 import { AddExpenseDialogComponent } from './add-expense-dialog.component';
 import { AddFuelDialogComponent } from './add-fuel-dialog.component';
 import { ExpenseDetailDialogComponent } from './expense-detail-dialog.component';
@@ -164,6 +165,45 @@ describe('ExpensesComponent', () => {
 
     expect(component.fuelEntries()[0].consumptionPer100Km).toBe(6.5);
     expect(component.selectedTabIndex()).toBe(1);
+  });
+
+  it('keeps existing expenses on load failure and retries the request', () => {
+    const apiError = new ApiErrorException({
+      status: 503,
+      message: 'Expenses are temporarily unavailable.',
+      fieldErrors: [],
+    });
+    expenseApi.list1
+      .mockReturnValueOnce(throwError(() => apiError))
+      .mockReturnValueOnce(
+        of({
+          content: [{ id: 'expense-2', title: 'Insurance', amount: 1200 }],
+          totalElements: 1,
+        }),
+      );
+
+    (component as unknown as { reload(): void }).reload();
+    fixture.detectChanges();
+
+    const state = component as unknown as {
+      expenses: () => Array<{ title: string }>;
+      expenseError: () => ApiErrorException | null;
+    };
+    expect(state.expenses()[0].title).toBe('Oil change');
+    expect(state.expenseError()).toBe(apiError);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'Expenses are temporarily unavailable.',
+    );
+
+    const retryButton = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      '.load-error button',
+    );
+    retryButton?.click();
+    fixture.detectChanges();
+
+    expect(expenseApi.list1).toHaveBeenCalledTimes(3);
+    expect(state.expenseError()).toBeNull();
+    expect(state.expenses()[0].title).toBe('Insurance');
   });
 
   it('reloads fuel entries after adding a fuel entry', () => {

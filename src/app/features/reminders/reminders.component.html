@@ -19,15 +19,25 @@
       <p>{{ 'reminders.noVehicleDescription' | transloco }}</p>
       <a mat-flat-button routerLink="/garage">{{ 'reminders.goToGarage' | transloco }}</a>
     </div>
-  } @else if (loading()) {
-    <p class="table-message" aria-live="polite">{{ 'reminders.loading' | transloco }}</p>
-  } @else if (reminders().length === 0) {
+  } @else {
+    @if (loading()) {
+      <p class="table-message" aria-live="polite">{{ 'reminders.loading' | transloco }}</p>
+    }
+    @if (loadError(); as error) {
+      <div class="load-error" role="alert">
+        <span>{{ error.message }}</span>
+        <button mat-stroked-button type="button" (click)="reload()">
+          {{ 'common.retry' | transloco }}
+        </button>
+      </div>
+    }
+    @if (!loading() && reminders().length === 0 && !loadError()) {
     <div class="empty-state">
       <mat-icon>notifications_off</mat-icon>
       <h3>{{ 'reminders.emptyTitle' | transloco }}</h3>
       <p>{{ 'reminders.emptyDescription' | transloco }}</p>
     </div>
-  } @else {
+    } @else if (!loading() && reminders().length > 0) {
     <div class="reminder-grid">
       @for (reminder of reminders(); track reminder.id) {
         <mat-card [class.completed-card]="reminder.completed">
@@ -84,5 +94,6 @@
         </mat-card>
       }
     </div>
+    }
   }
 </section>

@@ -12,7 +12,18 @@
 
   @if (vehicleContext.loading()) {
     <p class="mt-8" aria-live="polite">{{ 'garage.loading' | transloco }}</p>
-  } @else if (vehicleContext.vehicles().length === 0) {
+  }
+
+  @if (vehicleContext.error(); as error) {
+    <div class="load-error" role="alert">
+      <span>{{ error.message }}</span>
+      <button mat-stroked-button type="button" (click)="vehicleContext.loadVehicles()">
+        {{ 'common.retry' | transloco }}
+      </button>
+    </div>
+  }
+
+  @if (!vehicleContext.loading() && vehicleContext.vehicles().length === 0 && !vehicleContext.error()) {
     <div class="empty-state">
       <mat-icon>garage</mat-icon>
       <h3>{{ 'garage.emptyTitle' | transloco }}</h3>
@@ -21,7 +32,7 @@
         {{ 'garage.addVehicle' | transloco }}
       </button>
     </div>
-  } @else {
+  } @else if (!vehicleContext.loading() && vehicleContext.vehicles().length > 0) {
     <div class="vehicle-grid">
       @for (vehicle of vehicleContext.vehicles(); track vehicle.id) {
         <mat-card [class.active-card]="isSelected(vehicle)">

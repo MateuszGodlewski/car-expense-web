@@ -24,6 +24,7 @@ import {
   UpdateReminderRequest,
   UpdateReminderRequestTypeEnum,
 } from '../../core/api';
+import { apiErrorMessage, applyApiFieldErrors } from '../../core/api-error';
 
 export interface AddReminderDialogData {
   vehicleId: string;
@@ -111,10 +112,11 @@ export class AddReminderDialogComponent {
         this.dialogRef.close(true);
       },
       error: (error: unknown) => {
-        console.error(`Failed to ${this.isEditing ? 'update' : 'add'} reminder.`, error);
+        applyApiFieldErrors(this.form, error);
         this.snackBar.open(
-          this.transloco.translate(
-            this.isEditing ? 'reminders.reminderUpdateError' : 'reminders.reminderAddError',
+          apiErrorMessage(
+            error,
+            this.transloco.translate('common.genericSaveError'),
           ),
           this.transloco.translate('common.close'),
           { duration: 6000 },

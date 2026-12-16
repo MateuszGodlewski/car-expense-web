@@ -10,6 +10,7 @@ import { provideTransloco } from '@jsverse/transloco';
 import { OidcSecurityService, provideAuth } from 'angular-auth-oidc-client';
 
 import { provideApi } from './core/api';
+import { apiErrorInterceptor } from './core/api-error.interceptor';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { RUNTIME_CONFIG, RuntimeConfig } from './core/config/runtime-config';
 import { routes } from './app.routes';
@@ -20,7 +21,7 @@ export function createAppConfig(runtimeConfig: RuntimeConfig): ApplicationConfig
     providers: [
       provideBrowserGlobalErrorListeners(),
       provideRouter(routes),
-      provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
+      provideHttpClient(withFetch(), withInterceptors([authInterceptor, apiErrorInterceptor])),
       provideTransloco({
         config: {
           availableLangs: ['en', 'pl'],

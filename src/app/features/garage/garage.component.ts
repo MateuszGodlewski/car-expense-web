@@ -11,6 +11,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { finalize } from 'rxjs';
 
 import { VehicleResponse, VehiclesService } from '../../core/api';
+import { apiErrorMessage } from '../../core/api-error';
 import { VehicleContextService } from '../../core/state/vehicle-context.service';
 import { AddVehicleDialogComponent, AddVehicleDialogData } from './add-vehicle-dialog.component';
 import {
@@ -107,9 +108,8 @@ export class GarageComponent {
           );
         },
         error: (error: unknown) => {
-          console.error('Failed to delete vehicle.', error);
           this.snackBar.open(
-            this.transloco.translate('garage.vehicleDeleteError'),
+            apiErrorMessage(error, this.transloco.translate('common.genericSaveError')),
             this.transloco.translate('common.close'),
             { duration: 6000 },
           );

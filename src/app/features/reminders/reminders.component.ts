@@ -8,13 +8,16 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { finalize } from 'rxjs';
 
 import {
   ReminderControllerService,
   ReminderResponse,
   ReminderResponseStatusEnum,
 } from '../../core/api';
+import { apiErrorMessage } from '../../core/api-error';
 import { VehicleContextService } from '../../core/state/vehicle-context.service';
+import { ApiError } from '../../core/api-error';
 import { AddReminderDialogComponent } from './add-reminder-dialog.component';
 import { ConfirmDeleteDialogComponent } from '../../shared/confirm-delete-dialog.component';
 
@@ -42,6 +45,7 @@ export class RemindersComponent {
 
   readonly reminders = signal<ReminderResponse[]>([]);
   readonly loading = signal(false);
+  readonly loadError = signal<ApiError | null>(null);
 
   constructor() {
     effect(() => {
@@ -50,6 +54,7 @@ export class RemindersComponent {
         this.loadReminders(vehicleId);
       } else {
         this.reminders.set([]);
+        this.loadError.set(null);
       }
     });
   }
@@ -85,8 +90,7 @@ export class RemindersComponent {
         this.reload();
       },
       error: (error: unknown) => {
-        console.error('Failed to complete reminder.', error);
-        this.showMessage('reminders.completeError');
+        this.showApiError(error);
       },
     });
   }
@@ -112,8 +116,7 @@ export class RemindersComponent {
               this.reload();
             },
             error: (error: unknown) => {
-              console.error('Failed to delete reminder.', error);
-              this.showMessage('reminders.deleteError');
+              this.showApiError(error);
             },
           });
         }
@@ -152,17 +155,14 @@ export class RemindersComponent {
 
   private loadReminders(vehicleId: string): void {
     this.loading.set(true);
-    this.reminderApi.list(vehicleId).subscribe({
-      next: (reminders) => {
-        this.reminders.set(reminders);
-        this.loading.set(false);
-      },
-      error: (error: unknown) => {
-        console.error('Failed to load reminders.', error);
-        this.reminders.set([]);
-        this.loading.set(false);
-      },
-    });
+    this.loadError.set(null);
+    this.reminderApi
+      .list(vehicleId)
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (reminders) => this.reminders.set(reminders),
+        error: (error: ApiError) => this.loadError.set(error),
+      });
   }
 
   private reload(): void {
@@ -176,5 +176,13 @@ export class RemindersComponent {
     this.snackBar.open(this.transloco.translate(key), this.transloco.translate('common.close'), {
       duration: 4000,
     });
+  }
+
+  private showApiError(error: unknown): void {
+    this.snackBar.open(
+      apiErrorMessage(error, this.transloco.translate('common.genericSaveError')),
+      this.transloco.translate('common.close'),
+      { duration: 6000 },
+    );
   }
 }
