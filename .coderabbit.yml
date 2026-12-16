@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://coderabbit.ai
+language: "en-US"
+
+reviews:
+  profile: "assertive"
+  high_level_summary: true
+  collapse_walkthrough: false
+  sequence_diagrams: true
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+
+  path_filters:
+    - "!**/dist/**"
+    - "!**/.angular/**"
+    - "!**/node_modules/**"
+    - "!**/package-lock.json"
+    - "!**/pnpm-lock.yaml"
+    - "!**/yarn.lock"
+    - "!src/app/core/api/**"
+
+  path_instructions:
+    - path: "src/app/**/*.ts"
+      instructions: |
+        Project: car-expense-web (Angular v22+, TypeScript strict mode, Tailwind CSS, Angular Material, Transloco).
+        Strictly enforce these project rules:
+        - Angular v22+ Decorator Rules: Do NOT suggest or allow redundant `standalone: true` or `changeDetection: ChangeDetectionStrategy.OnPush` inside `@Component` decorators (both are defaults in Angular v22+). Prefer `@Service` over `@Injectable({ providedIn: 'root' })` for new singleton services.
+        - Modern Reactivity & Forms: Enforce `inject()` over constructor injection, signal APIs (`signal`, `computed`, `linkedSignal`, `input()`, `output()`, `model()`), and Signal Forms (`@angular/forms/signals`) for new forms (or Reactive Forms; flag Template-driven forms). Flag `.mutate()` on signals (require `.update()` or `.set()`).
+        - Host Bindings & Imports: Flag `@HostBinding` and `@HostListener` decorators (require `host` object in decorator). Flag `CommonModule` imports (require specific directives/pipes).
+        - Architecture & State: Enforce feature isolation under `src/app/features/`. Components must use `AuthService` (`src/app/core/auth/`) instead of injecting `OidcSecurityService` directly, and `VehicleContextService` (`src/app/core/state/`) for active vehicle state.
+        - i18n & Formatting: Flag any hardcoded user-facing English or Polish strings in TypeScript; require Transloco translation keys. Ensure monetary amounts, fuel volume (liters), and odometer readings use locale-aware formatters/pipes.
+        - Type Safety: Forbid `any` (suggest `unknown` when uncertain).
+
+    - path: "src/app/**/*.html"
+      instructions: |
+        Enforce Angular v22+ template, styling, i18n, and accessibility rules:
+        - Control Flow & Bindings: Require `@if`, `@for` (with `track`), and `@switch` instead of `*ngIf`, `*ngFor`, `*ngSwitch`. Flag `ngClass` and `ngStyle` (require `[class]` and `[style]` bindings). Do not assume globals like `new Date()` exist in templates.
+        - i18n (Transloco): Flag ANY hardcoded user-facing text (Polish or English) in HTML templates; all visible text and aria-labels must use Transloco.
+        - Images & Styling: Require `NgOptimizedImage` (`ngSrc`) for static non-base64 images. Use Tailwind CSS utilities for layout/spacing alongside Angular Material widgets.
+        - Accessibility (WCAG AA / AXE): Check for missing ARIA attributes, form labels, keyboard navigation, and proper focus management.
+
+    - path: "**/assets/i18n/*.json"
+      instructions: |
+        Check i18n translation files (`en.json` and `pl.json`) for valid JSON syntax, consistent key naming conventions, and ensure keys added to one language file are not missing in the other.
+
+    - path: "src/app/**/*.spec.ts"
+      instructions: |
+        Ensure unit and component tests verify user-visible behavior cleanly without testing private implementation details, properly mocking `AuthService` and `VehicleContextService` where needed.
+
+chat:
+  auto_reply: true
